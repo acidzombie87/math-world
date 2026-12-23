@@ -82,6 +82,9 @@
         var text = el("span");
         text.appendChild(el("small", null, item.label));
         text.appendChild(el("strong", null, item.title));
+        if (item.desc) {
+          text.appendChild(el("span", "desc", item.desc));
+        }
         card.appendChild(text);
 
         var arrow = el("span", "arrow", "↗");

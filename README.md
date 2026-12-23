@@ -25,6 +25,7 @@ GitHub 저장소를 Netlify가 import해 배포합니다. `main` 브랜치에 �
   category: "grade3",              // grade1, grade2, grade3, board 중 하나
   title: "그라데이션 루트",          // 카드 제목
   label: "제곱근과 실수 · 웹앱",     // 제목 위 작은 표기
+  desc: "한 줄 소개",              // 제목 아래 소개글 (생략 가능)
   url: "https://...",              // 새 탭으로 열리는 주소
   icon: "√",                       // 왼쪽 배지 글자·기호
   tile: "#e8eff8",                 // 배지 배경색

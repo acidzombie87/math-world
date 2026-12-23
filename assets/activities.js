@@ -8,6 +8,7 @@
 //     category: "grade2",          // 아래 CATEGORIES의 id 중 하나
 //     title: "활동 이름",           // 카드에 크게 보이는 제목
 //     label: "교과 복습 · 웹앱",    // 제목 위에 작게 보이는 분류 표기
+//     desc: "한 줄 소개",          // 제목 아래 소개글 (없으면 생략 가능)
 //     url: "https://...",          // 새 탭으로 열리는 주소
 //     icon: "⌂",                   // 왼쪽 배지에 들어갈 글자·기호 한 개
 //     tile: "#e8eff8",             // 배지 배경색
@@ -50,11 +51,42 @@ window.ACTIVITIES = [
     ink: "#304c74",
   },
 
+  {
+    category: "grade2",
+    title: "쭈꾸미 게임",
+    label: "확률의 성질 · 웹앱",
+    url: "https://jju-game-w227.netlify.app/",
+    icon: "🐙",
+    tile: "#f7e4d9",
+    ink: "#844c39",
+  },
+  {
+    category: "grade2",
+    title: "확률의 오류 연애 시뮬레이션 (미완성)",
+    label: "확률의 오류 · 웹앱",
+    url: "https://probability-error.netlify.app/",
+    icon: "♥",
+    tile: "#e8e3f2",
+    ink: "#65537c",
+  },
+
+  // 중학교 3학년
+  {
+    category: "grade3",
+    title: "젝스님트-루트",
+    label: "제곱근 · 웹앱",
+    url: "https://sechsnimmt-root.web.app",
+    icon: "√",
+    tile: "#e2ece1",
+    ink: "#405742",
+  },
+
   // 보드게임
   {
     category: "board",
     title: "플립7",
     label: "보드게임 · 웹앱",
+    desc: "오늘의 행운 측정기",
     url: "https://flip7-ceb52.web.app",
     icon: "7",
     tile: "#f8e8c2",
@@ -64,6 +96,7 @@ window.ACTIVITIES = [
     category: "board",
     title: "구룡투",
     label: "보드게임 · 웹앱",
+    desc: "2인 숫자 대결",
     url: "https://guryongtu.web.app/",
     icon: "九",
     tile: "#e2ece1",
@@ -73,6 +106,7 @@ window.ACTIVITIES = [
     category: "board",
     title: "노땡스",
     label: "보드게임 · 웹앱",
+    desc: "벌점 경매 게임",
     url: "https://nothx-e73f1.web.app/",
     icon: "−",
     tile: "#f7e4d9",
@@ -82,6 +116,7 @@ window.ACTIVITIES = [
     category: "board",
     title: "젝스님트",
     label: "보드게임 · 웹앱",
+    desc: "벌점 눈치 게임",
     url: "https://sechsnimmt-c17c5.web.app",
     icon: "6",
     tile: "#e8e3f2",
@@ -91,6 +126,7 @@ window.ACTIVITIES = [
     category: "board",
     title: "스컬킹",
     label: "보드게임 · 웹앱",
+    desc: "승리 예측 트릭테이킹 게임",
     url: "https://skullking-8df70.web.app",
     icon: "♛",
     tile: "#e0eaed",
@@ -100,6 +136,7 @@ window.ACTIVITIES = [
     category: "board",
     title: "서커스타",
     label: "보드게임 · 웹앱",
+    desc: "심리 셋 컬렉션 게임",
     url: "https://circustar.web.app",
     icon: "★",
     tile: "#f8e8c2",
@@ -109,6 +146,7 @@ window.ACTIVITIES = [
     category: "board",
     title: "야채주식",
     label: "보드게임 · 웹앱",
+    desc: "카드 주식 투자 게임",
     url: "https://veggie-8aa2b.web.app",
     icon: "₩",
     tile: "#e2ece1",
@@ -118,6 +156,7 @@ window.ACTIVITIES = [
     category: "board",
     title: "샤크",
     label: "보드게임 · 웹앱",
+    desc: "주사위 주식 투자 게임",
     url: "https://shark-86e4b.web.app",
     icon: "≈",
     tile: "#e0eaed",
@@ -127,6 +166,7 @@ window.ACTIVITIES = [
     category: "board",
     title: "라스베가스",
     label: "보드게임 · 웹앱",
+    desc: "주사위 눈치 게임",
     url: "https://lasvegas-422cb.web.app",
     icon: "⚄",
     tile: "#e8eff8",
@@ -136,6 +176,7 @@ window.ACTIVITIES = [
     category: "board",
     title: "마라케시",
     label: "보드게임 · 웹앱",
+    desc: "땅따먹기 게임",
     url: "https://marrakech-a56ad.web.app",
     icon: "▦",
     tile: "#f7e4d9",
@@ -145,6 +186,7 @@ window.ACTIVITIES = [
     category: "board",
     title: "핏츠",
     label: "보드게임 · 웹앱",
+    desc: "테트리스 타일 놓기 게임",
     url: "https://fitz-5b27d.web.app",
     icon: "▤",
     tile: "#e8e3f2",
@@ -154,9 +196,20 @@ window.ACTIVITIES = [
     category: "board",
     title: "트레킹12",
     label: "보드게임 · 웹앱",
+    desc: "등산 주사위 게임",
     url: "https://trekking12-9b6a2.web.app",
     icon: "12",
     tile: "#f8e8c2",
     ink: "#6a5220",
+  },
+  {
+    category: "board",
+    title: "마이시티",
+    label: "보드게임 · 웹앱",
+    desc: "타일 놓기 게임",
+    url: "https://mycity-b0d46.web.app/",
+    icon: "▩",
+    tile: "#e8eff8",
+    ink: "#304c74",
   },
 ];
