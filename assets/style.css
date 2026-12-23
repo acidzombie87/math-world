@@ -1,0 +1,247 @@
+/* 별파카 선생님의 수학세상 — 스타일
+   색상과 간격 값은 기존 디자인을 그대로 유지했습니다. */
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 16px;
+}
+
+body {
+  margin: 0;
+  color: #23334a;
+  background: #faf9f4;
+  font-family: system-ui, 'Malgun Gothic', sans-serif;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+main, header, footer {
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 clamp(16px, 4vw, 52px);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  font-weight: 800;
+}
+
+header b {
+  color: #ad751c;
+  font-size: 24px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+header span:last-child, .eyebrow, footer {
+  font: 700 11px/1.5 ui-monospace, monospace;
+  letter-spacing: .13em;
+}
+
+/* 히어로 */
+.hero {
+  background: #263951;
+  color: #fffaf1;
+  border-radius: 24px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: .92fr 1.08fr;
+  box-shadow: 0 7px 20px #29394b12;
+}
+
+.intro {
+  align-self: center;
+  padding: clamp(25px, 4vw, 54px);
+}
+
+.eyebrow { color: #f1cf86; }
+
+.intro h1 {
+  font-size: clamp(35px, 4.5vw, 64px);
+  letter-spacing: -.07em;
+  line-height: 1.15;
+  margin: .34em 0;
+}
+
+.intro h1 em {
+  font-style: normal;
+  color: #f5d58b;
+}
+
+.intro p {
+  color: #eef0ea;
+  margin: 16px 0 0;
+}
+
+.hero img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1376 / 768;
+  object-fit: cover;
+  display: block;
+  min-height: 0;
+}
+
+/* 활동 목록 */
+.library { margin: 42px 0 12px; }
+.library small { color: #786236; }
+
+.library h2 {
+  font-size: 30px;
+  letter-spacing: -.06em;
+  margin: 4px 0;
+}
+
+[hidden] { display: none !important; }
+
+nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0 24px;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid #c8c9bf;
+  border-radius: 22px;
+  background: #fffef9;
+  color: #344156;
+  padding: 9px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+button[aria-pressed="true"] {
+  background: #253953;
+  border-color: #253953;
+  color: white;
+}
+
+button:hover, a:hover { border-color: #947236; }
+
+:focus-visible {
+  outline: 3px solid #a16b10;
+  outline-offset: 3px;
+}
+
+.shelf { margin: 0 0 26px; }
+
+.shelf h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  letter-spacing: -.04em;
+  margin: 0 0 10px;
+}
+
+.shelf h3::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: #dddcd1;
+}
+
+.count {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555f64;
+}
+
+.empty {
+  border: 1px dashed #cfcdbf;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #59626b;
+  line-height: 1.45;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid #d9d8cf;
+  background: #fffefa;
+  border-radius: 14px;
+  padding: 17px;
+  line-height: 1.45;
+  transition: box-shadow .15s;
+}
+
+.card:hover { box-shadow: 0 3px 12px #26395115; }
+
+.badge {
+  width: 46px;
+  height: 48px;
+  flex: none;
+  border-radius: 11px;
+  background: var(--t);
+  color: var(--i);
+  display: grid;
+  place-items: center;
+  font: bold 24px Georgia, serif;
+}
+
+.card small {
+  font-size: 11px;
+  color: #5c6468;
+}
+
+.card strong {
+  display: block;
+  font-size: 18px;
+  letter-spacing: -.04em;
+}
+
+.arrow {
+  margin-left: auto;
+  color: #566679;
+}
+
+footer {
+  color: #626b70;
+  padding-top: 16px;
+  padding-bottom: 30px;
+  border-top: 1px solid #dddcd1;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 720px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero img { height: auto; }
+  .intro { padding: 24px; }
+  .intro h1 br { display: none; }
+  .intro h1 { font-size: 34px; }
+  .library { margin-top: 26px; }
+  header { min-height: 56px; }
+  nav { gap: 6px; }
+  button { padding: 9px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card { transition: none; }
+}
