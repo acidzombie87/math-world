@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그라데이션 루트 — 실수의 대소 카드 대결</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;background:linear-gradient(160deg,#14142b,#241b3a 55%,#0f2a33);color:#f4f1ff;min-height:100vh}
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:30px;margin:6px 0 2px} h1 .root{color:#ffd166}
+  .sub{color:#c9c2e8;margin:0 0 18px;font-size:15px;line-height:1.55}
+  .panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px;margin-bottom:16px}
+  .panel h2{font-size:18px;margin:0 0 6px}
+  .hint{color:#c9c2e8;font-size:14px;line-height:1.55;margin:0 0 12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:12px 18px;font-weight:700}
+  button:disabled{opacity:.4;cursor:default}
+  .primary{background:#ffd166;color:#2a1e00}
+  .ghost{background:rgba(255,255,255,.1);color:#f4f1ff;border:1px solid rgba(255,255,255,.25)}
+  .level.on{background:#7c5cff;color:#fff}
+  .cards{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .card{width:92px;height:118px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:23px;font-weight:800;color:#fff;background:#3a3a5e;border:2px solid rgba(255,255,255,.35);box-shadow:0 8px 18px rgba(0,0,0,.35);transition:transform .15s,outline .15s;user-select:none;position:relative;overflow:hidden}
+  .card small{font-size:11px;font-weight:600;opacity:.9}
+  .card .cup{position:absolute;top:0;left:0;right:0;height:20px;border-bottom:2px solid rgba(255,255,255,.35)}
+  .card.pickable{cursor:pointer} .card.pickable:hover{transform:translateY(-4px)}
+  .card.selected{outline:4px solid #ffd166;transform:translateY(-6px)}
+  .card.used{opacity:.22;pointer-events:none}
+  .card.back{font-size:34px}
+  .slots{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .slot{width:92px;height:118px;border-radius:14px;border:2px dashed rgba(255,255,255,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#9d94c9;font-size:12px;text-align:center;padding:4px}
+  .slot.filled{border-style:solid;background:#3a3a5e;color:#fff;font-size:23px;font-weight:800}
+  .slot.filled small{font-size:11px;font-weight:600}
+  .msg{min-height:26px;font-size:16px;line-height:1.55;margin:10px 0} .msg b{color:#ffd166}
+  .score{font-size:17px;font-weight:800} .score .me{color:#8be9c9} .score .cpu{color:#ff9db1}
+  .vs{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .vs .label{font-size:13px;color:#c9c2e8;text-align:center;margin-top:6px}
+  .legend{display:flex;gap:6px;align-items:center;font-size:13px;color:#c9c2e8;flex-wrap:wrap;margin:8px 0}
+  .sw{width:26px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.5)}
+  .gauge{height:18px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px 0}
+  .gauge>div{height:100%;background:linear-gradient(90deg,#8be9c9,#ffd166);transition:width .2s}
+  .gauge.over>div{background:#ff6b81}
+  .hidden{display:none}
+  .history{font-size:14px;color:#c9c2e8;line-height:1.7}
+  .history b{color:#f4f1ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>그라데이션 <span class="root">루트</span></h1>
+  <p class="sub">공개된 카드 풀에서 <b>내 카드 7장을 직접 고르고</b>, 합계 한도를 넘지 않게 구성한 뒤 오름차순으로 컵에 숨기는 게임이에요. 상대도 같은 풀에서 7장을 골랐고, 컵 색깔과 지금까지 공개된 카드로 상대 패를 추리할 수 있습니다.</p>
+
+  <div class="panel" id="setup">
+    <h2>난이도 고르기</h2>
+    <p class="hint">쉬움은 √4, √9처럼 근호가 벗겨지는 수가 섞여 있고, 보통은 √8과 3, √15와 4처럼 정수와 아슬아슬한 카드가 많고, 도전은 2√3, 3√2 같은 꼴까지 나옵니다. 소수 카드는 없어요.</p>
+    <div class="row">
+      <button class="ghost level" data-level="easy">쉬움</button>
+      <button class="ghost level on" data-level="normal">보통</button>
+      <button class="ghost level" data-level="hard">도전</button>
+      <button class="primary" id="startBtn">카드 고르기 시작</button>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="selectPanel">
+    <h2>1단계 · 내 카드 7장 고르기</h2>
+    <p class="hint">아래 풀은 상대에게도 똑같이 공개돼 있어요. 큰 카드만 고르면 <b>합계 한도</b>를 넘어서 못 고릅니다. 큰 카드 몇 장에 몰빵하고 작은 카드를 희생할지, 고르게 분산할지가 전략이에요. 상대도 같은 규칙으로 7장을 골랐습니다.</p>
+    <div class="score" id="selectInfo"></div>
+    <div class="gauge" id="gauge"><div style="width:0%"></div></div>
+    <div class="cards" id="poolCards"></div>
+    <div class="msg" id="selectMsg"></div>
+    <div class="row">
+      <button class="ghost" id="autoBtn">추천 구성으로 채우기</button>
+      <button class="ghost" id="clearBtn">전부 지우기</button>
+      <button class="primary" id="confirmBtn" disabled>이 7장으로 확정</button>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="arrangePanel">
+    <h2>2단계 · 컵에 오름차순으로 숨기기</h2>
+    <p class="hint">고른 7장을 <b>작은 것부터 차례로</b> 눌러 컵에 넣어 주세요. 양끝 컵은 검정, 가운데 컵은 흰색이라 상대는 색깔만으로 “가장 작거나 가장 큰 카드”인지 “가운데 카드”인지만 알 수 있어요.</p>
+    <div class="legend"><span>컵 색깔:</span>
+      <span class="sw" style="background:#111"></span><span>양끝(1번째·7번째)</span>
+      <span class="sw" style="background:#555"></span><span>2번째·6번째</span>
+      <span class="sw" style="background:#999"></span><span>3번째·5번째</span>
+      <span class="sw" style="background:#f5f5f5"></span><span>가운데(4번째)</span>
+    </div>
+    <div class="cards" id="handCards"></div>
+    <div class="slots" id="slots"></div>
+    <div class="msg" id="arrangeMsg"></div>
+    <div class="row">
+      <button class="ghost" id="hintBtn">힌트: 제곱한 값 보기</button>
+      <button class="ghost" id="undoBtn">한 장 되돌리기</button>
+      <button class="primary hidden" id="toDuelBtn">숨기기 완료 · 대결 시작</button>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="duelPanel">
+    <h2>3단계 · 컵 색깔만 보고 맞대결</h2>
+    <p class="hint" id="duelHint"></p>
+    <p class="score"><span class="me">나 <span id="myScore">0</span></span> : <span class="cpu"><span id="cpuScore">0</span> 상대</span> · <span id="roundInfo"></span></p>
+    <p class="hint" style="margin-bottom:2px">상대 컵 (색깔만 보임)</p>
+    <div class="cards" id="cpuCards"></div>
+    <p class="hint" style="margin-bottom:2px">내 카드 (위쪽 띠가 컵 색깔)</p>
+    <div class="cards" id="myCards"></div>
+    <div class="vs hidden" id="vsArea"></div>
+    <div class="msg" id="duelMsg"></div>
+    <div class="history" id="history"></div>
+    <div class="row">
+      <button class="primary hidden" id="nextBtn">다음 판</button>
+      <button class="ghost hidden" id="againBtn">새 게임</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const POOLS = {
+  // 소수(정수가 아닌 유리수) 카드는 제외: 정수와 근호 꼴만 사용한다
+  easy:   { cap: 20, cards: [["√1",1],["√2",Math.SQRT2],["√3",Math.sqrt(3)],["√4",2],["√5",Math.sqrt(5)],["√6",Math.sqrt(6)],["√7",Math.sqrt(7)],["√8",Math.sqrt(8)],["√9",3],["√10",Math.sqrt(10)],["√11",Math.sqrt(11)],["√12",Math.sqrt(12)],["√13",Math.sqrt(13)],["√14",Math.sqrt(14)],["√15",Math.sqrt(15)],["√16",4]] },
+  normal: { cap: 20, cards: [["1",1],["√2",Math.SQRT2],["√3",Math.sqrt(3)],["2",2],["√5",Math.sqrt(5)],["√6",Math.sqrt(6)],["√7",Math.sqrt(7)],["√8",Math.sqrt(8)],["3",3],["√10",Math.sqrt(10)],["√11",Math.sqrt(11)],["2√3",2*Math.sqrt(3)],["√13",Math.sqrt(13)],["√14",Math.sqrt(14)],["√15",Math.sqrt(15)],["4",4],["√17",Math.sqrt(17)],["3√2",3*Math.SQRT2]] },
+  hard:   { cap: 22, cards: [["√2",Math.SQRT2],["√3",Math.sqrt(3)],["2",2],["√5",Math.sqrt(5)],["√6",Math.sqrt(6)],["√7",Math.sqrt(7)],["2√2",2*Math.SQRT2],["3",3],["√10",Math.sqrt(10)],["√11",Math.sqrt(11)],["2√3",2*Math.sqrt(3)],["√13",Math.sqrt(13)],["√14",Math.sqrt(14)],["√15",Math.sqrt(15)],["4",4],["√17",Math.sqrt(17)],["3√2",3*Math.SQRT2],["2√5",2*Math.sqrt(5)]] }
+};
+// 원작처럼 양끝이 검고 가운데가 흰 대칭 그라데이션: 색깔만으로 순위를 확정할 수 없다
+const CUPS = ["#111111","#555555","#999999","#f5f5f5","#999999","#555555","#111111"];
+const CUP_NAMES = ["검정","회색","연회색","흰색","연회색","회색","검정"];
+let level = "normal", pool = [], cap = 19;
+let selected = new Set(), myHand = [], cpuHand = [], picked = [], showHint = false;
+let myUsed = new Set(), cpuUsed = new Set(), myScore = 0, cpuScore = 0, round = 0;
+let leader = "me", cpuLeadIdx = null, busy = false, history = [], arrangeOrder = [];
+
+const $ = id => document.getElementById(id);
+const fmt = v => (Math.round(v*100)/100).toString();
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function sortedHand(hand){ return hand.slice().sort((a,b)=>a.value-b.value); }
+function rankOf(hand, card){ return sortedHand(hand).indexOf(card); }
+function sumOf(cards){ return cards.reduce((s,c)=>s+c.value,0); }
+
+document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".level").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); level=b.dataset.level;
+});
+$("startBtn").onclick = startGame;
+$("againBtn").onclick = startGame;
+
+function cpuBuildHand(){
+  // 상대 구성 전략 3종 중 하나: 고르게 분산 / 큰 카드 몰빵+희생 / 중간 몰빵
+  const sorted = pool.slice().sort((a,b)=>a.value-b.value);
+  const style = ["balanced","topHeavy","mid"][Math.floor(Math.random()*3)];
+  for(let t=0;t<800;t++){
+    let idx;
+    if(style==="balanced") idx = [0,2,5,8,11,14,17].map(i=>Math.min(pool.length-1,Math.max(0,i+Math.floor(Math.random()*3)-1)));
+    else if(style==="topHeavy") idx = shuffle([0,1,2,3,4,5]).slice(0,4).concat(shuffle([pool.length-4,pool.length-3,pool.length-2,pool.length-1]).slice(0,3));
+    else idx = shuffle([4,5,6,7,8,9,10,11,12]).slice(0,7);
+    idx = [...new Set(idx)];
+    if(idx.length!==7) continue;
+    const hand = idx.map(i=>sorted[i]);
+    if(sumOf(hand) <= cap) return hand;
+  }
+  return sorted.slice(0,7);
+}
+
+function startGame(){
+  pool = POOLS[level].cards.map(([label,value])=>({label,value}));
+  cap = POOLS[level].cap;
+  selected = new Set(); picked = []; showHint = false;
+  myUsed = new Set(); cpuUsed = new Set(); myScore = 0; cpuScore = 0; round = 0;
+  leader = "me"; cpuLeadIdx = null; busy = false; history = [];
+  cpuHand = cpuBuildHand();
+  $("selectPanel").classList.remove("hidden");
+  $("arrangePanel").classList.add("hidden");
+  $("duelPanel").classList.add("hidden");
+  $("selectMsg").textContent = "";
+  renderSelect();
+  $("selectPanel").scrollIntoView({behavior:"smooth"});
+}
+
+function renderSelect(){
+  const chosen = [...selected].map(i=>pool[i]);
+  const sum = sumOf(chosen);
+  $("selectInfo").innerHTML = `고른 카드 <b>${selected.size} / 7장</b> · 합계 약 <b>${fmt(sum)}</b> / 한도 ${cap}` + (sum>cap ? ` · <span style="color:#ff9db1">한도 초과!</span>` : "");
+  const g = $("gauge");
+  g.className = "gauge" + (sum>cap ? " over" : "");
+  g.firstChild.style.width = Math.min(100, sum/cap*100) + "%";
+  $("poolCards").innerHTML = "";
+  pool.forEach((card,i)=>{
+    const d = document.createElement("div");
+    d.className = "card pickable" + (selected.has(i) ? " selected" : "");
+    d.innerHTML = `${card.label}`;
+    d.onclick = ()=>{
+      if(selected.has(i)) selected.delete(i);
+      else if(selected.size < 7) selected.add(i);
+      else { $("selectMsg").textContent = "이미 7장을 골랐어요. 바꾸려면 먼저 한 장을 눌러 빼 주세요."; return; }
+      $("selectMsg").textContent = "";
+      renderSelect();
+    };
+    $("poolCards").appendChild(d);
+  });
+  $("confirmBtn").disabled = !(selected.size===7 && sum<=cap);
+  if(selected.size===7 && sum>cap)
+    $("selectMsg").innerHTML = `합계가 한도를 넘었어요. 큰 카드 한 장을 작은 카드로 바꿔 보세요. 예를 들어 제일 큰 카드를 빼면 약 <b>${fmt(Math.max(...chosen.map(c=>c.value)))}</b>만큼 줄어듭니다.`;
+}
+$("clearBtn").onclick = ()=>{ selected.clear(); renderSelect(); };
+$("autoBtn").onclick = ()=>{
+  // 고르게 분산된 추천 구성
+  const sortedIdx = pool.map((c,i)=>i).sort((a,b)=>pool[a].value-pool[b].value);
+  const picks = [0,2,5,8,11,14,pool.length-1].map(k=>sortedIdx[Math.min(k,pool.length-1)]);
+  selected = new Set(picks);
+  if(sumOf([...selected].map(i=>pool[i])) > cap) selected = new Set(sortedIdx.slice(0,7));
+  renderSelect();
+};
+$("confirmBtn").onclick = ()=>{
+  myHand = [...selected].map(i=>pool[i]);
+  picked = [];
+  arrangeOrder = shuffle(myHand.map((c,i)=>i));
+  $("selectPanel").classList.add("hidden");
+  $("arrangePanel").classList.remove("hidden");
+  $("toDuelBtn").classList.add("hidden");
+  $("arrangeMsg").textContent = "";
+  renderArrange();
+  $("arrangePanel").scrollIntoView({behavior:"smooth"});
+};
+
+function renderArrange(){
+  const display = arrangeOrder;
+  $("handCards").innerHTML = "";
+  display.forEach(i=>{
+    const card = myHand[i];
+    const d = document.createElement("div");
+    d.className = "card pickable" + (picked.includes(i) ? " used" : "");
+    d.innerHTML = `${card.label}${showHint?`<small>제곱하면 ${fmt(card.value*card.value)}</small>`:""}`;
+    d.onclick = ()=>{ if(!picked.includes(i) && picked.length<7){ picked.push(i); renderArrange(); checkArrange(); } };
+    $("handCards").appendChild(d);
+  });
+  $("slots").innerHTML = "";
+  for(let s=0;s<7;s++){
+    const slot = document.createElement("div");
+    if(s < picked.length){
+      const card = myHand[picked[s]];
+      slot.className = "slot filled";
+      slot.innerHTML = `${card.label}<small>${CUP_NAMES[s]} 컵</small>`;
+      slot.style.borderTop = `14px solid ${CUPS[s]}`;
+    } else {
+      slot.className = "slot";
+      slot.innerHTML = `${s+1}번째로<br>작은 수<br><small>${CUP_NAMES[s]} 컵</small>`;
+      slot.style.borderTop = `14px solid ${CUPS[s]}`;
+    }
+    $("slots").appendChild(slot);
+  }
+}
+$("hintBtn").onclick = ()=>{ showHint = !showHint; renderArrange(); };
+$("undoBtn").onclick = ()=>{ picked.pop(); $("toDuelBtn").classList.add("hidden"); $("arrangeMsg").textContent=""; renderArrange(); };
+
+function checkArrange(){
+  if(picked.length < 7) return;
+  const vals = picked.map(i=>myHand[i].value);
+  const ok = vals.every((v,i)=>i===0||v>vals[i-1]);
+  if(ok){
+    $("arrangeMsg").innerHTML = "완벽해요. 이제 상대는 컵 색깔만 보고 내 카드를 추측해야 합니다. 검정 컵은 가장 작은 카드일 수도, 가장 큰 카드일 수도 있어요.";
+    $("toDuelBtn").classList.remove("hidden");
+  } else {
+    let k = 1; while(k<7 && vals[k]>vals[k-1]) k++;
+    const a = myHand[picked[k-1]], b = myHand[picked[k]];
+    $("arrangeMsg").innerHTML = `어딘가 순서가 어긋났어요. <b>${a.label}</b>와 <b>${b.label}</b> 중 어느 쪽이 더 클까요? 둘 다 제곱해 보면 <b>${fmt(a.value*a.value)}</b>와 <b>${fmt(b.value*b.value)}</b>예요. 되돌리기 버튼으로 고쳐 보세요.`;
+  }
+}
+
+$("toDuelBtn").onclick = ()=>{
+  $("arrangePanel").classList.add("hidden");
+  $("duelPanel").classList.remove("hidden");
+  showHint = false;
+  startRound();
+  $("duelPanel").scrollIntoView({behavior:"smooth"});
+};
+
+function startRound(){
+  busy = false;
+  $("vsArea").classList.add("hidden");
+  $("nextBtn").classList.add("hidden");
+  if(round >= 7){ renderDuel(); return; }
+  if(leader === "cpu"){
+    // 상대가 먼저 컵 하나를 내민다. 나는 색깔만 보고 응수한다.
+    const remain = cpuHand.map((c,i)=>i).filter(i=>!cpuUsed.has(i));
+    cpuLeadIdx = remain[Math.floor(Math.random()*remain.length)];
+    const rank = rankOf(cpuHand, cpuHand[cpuLeadIdx]);
+    $("duelHint").innerHTML = `상대가 먼저 <b>${CUP_NAMES[rank]} 컵</b>을 내밀었어요. ${rank===3 ? "흰색 컵은 가운데(4번째) 카드로 확정이에요." : `${CUP_NAMES[rank]} 컵은 ${rank+1}번째로 작은 카드이거나 ${7-rank}번째로 작은 카드예요.`} 지금까지 공개된 상대 카드를 보고 응수할 내 카드를 골라 주세요.`;
+  } else {
+    cpuLeadIdx = null;
+    $("duelHint").innerHTML = "내가 먼저 낼 차례예요. 상대는 내 컵 색깔만 보고 응수합니다. 작은 카드를 미끼로 던질지, 큰 카드로 승부를 걸지 골라 보세요.";
+  }
+  $("duelMsg").textContent = "";
+  renderDuel();
+}
+
+function renderDuel(){
+  $("myScore").textContent = myScore;
+  $("cpuScore").textContent = cpuScore;
+  $("roundInfo").textContent = round < 7 ? (round+1)+"번째 판 · " + (leader==="me" ? "내 선공" : "상대 선공") : "경기 종료";
+  $("cpuCards").innerHTML = "";
+  sortedHand(cpuHand).forEach(card=>{
+    const i = cpuHand.indexOf(card);
+    const rank = rankOf(cpuHand, card);
+    const d = document.createElement("div");
+    const isLead = (cpuLeadIdx === i && !cpuUsed.has(i));
+    d.className = "card back" + (cpuUsed.has(i) ? " used" : "") + (isLead ? " selected" : "");
+    d.style.background = CUPS[rank];
+    d.style.color = rank===3 ? "#333" : "#fff";
+    d.textContent = cpuUsed.has(i) ? card.label : "?";
+    if(cpuUsed.has(i)) d.style.fontSize = "20px";
+    $("cpuCards").appendChild(d);
+  });
+  $("myCards").innerHTML = "";
+  sortedHand(myHand).forEach(card=>{
+    const i = myHand.indexOf(card);
+    const rank = rankOf(myHand, card);
+    const d = document.createElement("div");
+    d.className = "card pickable" + (myUsed.has(i) ? " used" : "");
+    d.innerHTML = `<div class="cup" style="background:${CUPS[rank]}"></div>${card.label}<small>${CUP_NAMES[rank]} 컵</small>`;
+    d.onclick = ()=>playRound(i);
+    $("myCards").appendChild(d);
+  });
+  $("history").innerHTML = history.length
+    ? "<b>공개된 상대 카드:</b> " + history.map(h=>`${h.cpu} (${CUP_NAMES[h.rank]} 컵)`).join(" · ")
+      + "<br>상대도 같은 풀에서 합계 한도 안에 7장을 골랐으니, 나온 카드와 남은 컵 색깔로 남은 패의 범위를 좁힐 수 있어요."
+    : "";
+}
+
+function cpuRespond(myCard){
+  // 상대는 내 컵 색깔만 안다: 순위가 k 또는 6-k 중 하나라는 것만으로 응수한다 (정확한 카드는 모름)
+  const myRank = rankOf(myHand, myCard);
+  const possibleRanks = myRank===3 ? [3] : [myRank, 6-myRank];
+  const remain = cpuHand.map((c,i)=>i).filter(i=>!cpuUsed.has(i));
+  // 가능한 순위 중 큰 쪽을 기준으로, 그보다 살짝 큰 순위 카드를 노린다
+  const target = Math.min(6, Math.max(...possibleRanks) + (Math.random()<0.35 ? 0 : 1));
+  let best = remain[0], bestDiff = 99;
+  remain.forEach(i=>{
+    const d = Math.abs(rankOf(cpuHand,cpuHand[i]) - target) + Math.random()*0.6;
+    if(d < bestDiff){ bestDiff = d; best = i; }
+  });
+  return best;
+}
+
+function playRound(myIdx){
+  if(busy || myUsed.has(myIdx) || round>=7) return;
+  busy = true;
+  const myCard = myHand[myIdx];
+  const cpuIdx = (leader==="cpu" && cpuLeadIdx!==null) ? cpuLeadIdx : cpuRespond(myCard);
+  const cpuCard = cpuHand[cpuIdx];
+  myUsed.add(myIdx); cpuUsed.add(cpuIdx); round++;
+  const cpuRank = rankOf(cpuHand, cpuCard);
+  history.push({cpu: cpuCard.label, rank: cpuRank});
+  let result;
+  if(myCard.value > cpuCard.value){ myScore++; leader = "me"; result = "win"; }
+  else if(myCard.value < cpuCard.value){ cpuScore++; leader = "cpu"; result = "lose"; }
+  else result = "draw";
+  renderDuel();
+  $("vsArea").classList.remove("hidden");
+  const myRank = rankOf(myHand, myCard);
+  $("vsArea").innerHTML =
+    `<div><div class="card"><div class="cup" style="background:${CUPS[myRank]}"></div>${myCard.label}</div><div class="label">내 카드 · 약 ${fmt(myCard.value)}</div></div>` +
+    `<div style="font-size:22px;font-weight:800">VS</div>` +
+    `<div><div class="card"><div class="cup" style="background:${CUPS[cpuRank]}"></div>${cpuCard.label}</div><div class="label">상대 카드 · 약 ${fmt(cpuCard.value)}</div></div>`;
+  $("duelMsg").innerHTML =
+    result==="win" ? `<b>${myCard.label}</b>가 <b>${cpuCard.label}</b>보다 커서 이겼어요. 제곱하면 ${fmt(myCard.value*myCard.value)} 대 ${fmt(cpuCard.value*cpuCard.value)}예요. 다음 판 선공은 나예요.` :
+    result==="lose" ? `<b>${cpuCard.label}</b>가 <b>${myCard.label}</b>보다 커서 이번 판은 상대가 가져갔어요. 제곱하면 ${fmt(cpuCard.value*cpuCard.value)} 대 ${fmt(myCard.value*myCard.value)}예요. 다음 판은 상대가 먼저 냅니다.` :
+    `둘 다 <b>${myCard.label}</b>로 무승부예요. 선공은 그대로입니다.`;
+  if(round >= 7){
+    const cpuSorted = sortedHand(cpuHand).map(c=>c.label).join(", ");
+    $("duelMsg").innerHTML += `<br><b>최종 ${myScore} : ${cpuScore}</b> ${myScore>cpuScore ? "승리!" : myScore<cpuScore ? "패배지만 탈락은 없어요." : "무승부예요."} 상대 패는 작은 것부터 ${cpuSorted} 였어요.`;
+    $("againBtn").classList.remove("hidden");
+    $("nextBtn").classList.add("hidden");
+  } else {
+    $("nextBtn").classList.remove("hidden");
+  }
+}
+$("nextBtn").onclick = startRound;
+</script>
+</body>
+</html>

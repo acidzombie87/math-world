@@ -14,6 +14,7 @@ GitHub 저장소를 Netlify가 import해 배포합니다. `main` 브랜치에 �
 | `assets/app.js` | 데이터로 분류 버튼과 카드를 그리고, 필터를 동작시킵니다 |
 | `assets/style.css` | 디자인 (색상, 카드, 반응형) |
 | `assets/hero-data.js` | 히어로 일러스트 이미지 데이터 (1376×768 JPEG를 압축해 담은 것) |
+| `games/` | 이 사이트 안에서 바로 여는 게임 페이지 (예: `games/gradient-root.html`) |
 
 ## 새 활동 추가하기
 

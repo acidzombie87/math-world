@@ -80,6 +80,15 @@ window.ACTIVITIES = [
     tile: "#e2ece1",
     ink: "#405742",
   },
+  {
+    category: "grade3",
+    title: "그라데이션 루트",
+    label: "실수의 대소 · 웹앱",
+    url: "games/gradient-root.html",
+    icon: "◑",
+    tile: "#e8e3f2",
+    ink: "#65537c",
+  },
 
   // 보드게임
   {
