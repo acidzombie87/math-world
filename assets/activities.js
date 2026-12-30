@@ -69,6 +69,16 @@ window.ACTIVITIES = [
     tile: "#e8e3f2",
     ink: "#65537c",
   },
+  {
+    category: "grade2",
+    title: "양자택일",
+    label: "교실 체험 활동 · 웹앱",
+    desc: "데블스 플랜 양자택일 교실 버전",
+    url: "https://choice-between-two.web.app/",
+    icon: "⚖",
+    tile: "#e0eaed",
+    ink: "#365762",
+  },
 
   // 중학교 3학년
   {
@@ -88,6 +98,26 @@ window.ACTIVITIES = [
     icon: "◑",
     tile: "#e8e3f2",
     ink: "#65537c",
+  },
+  {
+    category: "grade3",
+    title: "루트 공방",
+    label: "근호 계산 · 웹앱",
+    desc: "재료 모아 장비 만드는 근호 정리·곱셈 훈련",
+    url: "games/root-workshop.html",
+    icon: "⚒",
+    tile: "#f8e8c2",
+    ink: "#6a5220",
+  },
+  {
+    category: "grade3",
+    title: "루트 몬스터",
+    label: "루트 사칙연산 · 웹앱",
+    desc: "루트 사칙연산 계산 프로그램",
+    url: "https://root-monster.web.app/",
+    icon: "👾",
+    tile: "#f7e4d9",
+    ink: "#844c39",
   },
 
   // 보드게임

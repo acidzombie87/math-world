@@ -1,0 +1,1456 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>루트 공방 · 성장하는 대장간</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#fff7e8;min-height:100vh;
+    background:linear-gradient(180deg,#241a12,#17110c);transition:background .6s}
+  body.tier1{background:linear-gradient(180deg,#3a1e0e,#1d1108)}
+  body.tier2{background:linear-gradient(180deg,#571f08,#240f04)}
+  body.tier3{background:linear-gradient(180deg,#7a1c04,#2e0a02)}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  h1{font-size:28px;margin:2px 0}.sub{color:#e8cfa8;margin:0 0 10px;font-size:15px}
+  .stats{display:flex;gap:7px;flex-wrap:wrap}
+  .pill{background:rgba(58,42,26,.9);border:1px solid #6b4c2a;border-radius:999px;padding:7px 12px;font-weight:700;font-size:15px}
+  .pill.mat{transition:transform .2s,background .2s}
+  .pill.mat.bump{transform:scale(1.18);background:#8a5a1e}
+  .iconbtn{background:rgba(58,42,26,.9);border:1px solid #6b4c2a;color:#ffd58a;border-radius:999px;
+    padding:7px 12px;font-weight:800;font-size:15px;cursor:pointer}
+  .inventory{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 4px}
+  .bar{height:12px;background:#3a2a1a;border-radius:999px;overflow:hidden;margin:12px 0}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb340,#ff7a2f);transition:width .35s}
+  .levelbar{height:8px;background:#3a2a1a;border-radius:999px;overflow:hidden;margin:6px 0 12px}
+  .levelbar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7ee0ff,#b388ff);transition:width .5s}
+  .forge{position:relative;background:radial-gradient(circle at 50% 18%,#5a3a1e,#2b1e12 72%);
+    border:1px solid #7a552e;border-radius:22px;padding:20px 16px 24px;text-align:center;
+    box-shadow:0 14px 34px rgba(0,0,0,.35);overflow:hidden;transition:box-shadow .5s}
+  body.tier2 .forge{box-shadow:0 0 42px rgba(255,110,30,.45)}
+  body.tier3 .forge{box-shadow:0 0 64px rgba(255,80,10,.7)}
+  .combo{font-size:clamp(26px,7vw,40px);font-weight:1000;min-height:48px;letter-spacing:.5px;color:#ffd58a;
+    text-shadow:0 2px 10px rgba(0,0,0,.5)}
+  .combo.hot{color:#ffb340}.combo.blaze{color:#ff7a2f;animation:pulse .55s infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+  .combo small{display:block;font-size:15px;font-weight:800;color:#ffe9c4}
+  .stage{position:relative;height:104px;margin:2px 0 0}
+  .fire{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:56px;line-height:1;
+    transition:font-size .4s;filter:drop-shadow(0 0 14px rgba(255,140,40,.8))}
+  body.tier1 .fire{font-size:66px}body.tier2 .fire{font-size:78px}body.tier3 .fire{font-size:92px}
+  .fire.blue{filter:hue-rotate(160deg) drop-shadow(0 0 18px rgba(80,180,255,.95))}
+  .fire.gold{filter:hue-rotate(18deg) saturate(1.7) drop-shadow(0 0 24px rgba(255,205,40,1))}
+  .fire.dragon{filter:hue-rotate(-32deg) saturate(2) drop-shadow(0 0 30px rgba(255,60,20,1))}
+  .hammer{position:absolute;left:calc(50% + 34px);bottom:44px;font-size:52px;line-height:1;
+    transform-origin:12% 88%;transform:rotate(18deg)}
+  .hammer.swing{animation:swing .5s ease}
+  .hammer.mithril{filter:drop-shadow(0 0 12px rgba(120,220,255,.95))}
+  @keyframes swing{0%{transform:rotate(18deg)}35%{transform:rotate(-72deg)}55%{transform:rotate(-58deg)}100%{transform:rotate(18deg)}}
+  .anvil{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:30px;opacity:.95}
+  .shieldpop{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:44px;z-index:6;
+    animation:shieldpop 1s ease forwards;pointer-events:none}
+  @keyframes shieldpop{0%{opacity:0;transform:translateX(-50%) scale(.4)}25%{opacity:1;transform:translateX(-50%) scale(1.25)}
+    70%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1.05) translateY(-14px)}}
+  .problem{font-size:clamp(34px,9vw,56px);font-weight:1000;letter-spacing:.5px;margin:8px 0 2px;word-break:keep-all;line-height:1.35}
+  /* 근호 가로선(빈쿨럼): √ 뒤 숫자 위에 교과서처럼 가로선을 얹는다 */
+  .rad{white-space:nowrap}
+  .rad .vin{display:inline-block;position:relative;padding:0 .1em 0 .04em;
+    margin-left:-.08em;line-height:1;vertical-align:baseline}
+  .rad .vin::before{content:"";position:absolute;left:-.04em;right:0;top:-.11em;
+    border-top:.085em solid currentColor}
+  .rad .vin-num::before{top:.02em}
+  .product .val .vin-num::before{top:.10em}
+  .dexitem .v .vin-num::before{top:.06em}
+  .msg .vin-num::before{top:.05em}
+  .problem .vin::before{top:.05em}
+  .problem .vin-num::before{top:.02em}
+  button.card .vin-num::before{top:-.05em}
+  .step{color:#ffd58a;font-weight:800;margin:6px 0 14px;font-size:17px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  button.card{appearance:none;border:2px solid #8a6535;background:#fff7e8;color:#2b1e12;border-radius:16px;
+    padding:20px 8px;font-size:clamp(23px,6.4vw,36px);font-weight:1000;cursor:pointer;transition:.15s;word-break:keep-all;line-height:1.35}
+  button.card:hover:not(:disabled){transform:translateY(-2px);border-color:#ffb340}
+  button.card.good{background:#c9f2c0;border-color:#4caf50}
+  button.card.bad{background:#ffd2c2;border-color:#e05a33;animation:shake .3s;opacity:.75}
+  button.card.lensed{background:#d8d2c4;color:#8a7a5c;border-color:#a89a7c;opacity:.45;text-decoration:line-through}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .msg{min-height:56px;margin:15px 0 2px;font-size:18px;line-height:1.45}.msg b{color:#ffd58a}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+  .btn{border:0;border-radius:999px;padding:13px 22px;font-size:17px;font-weight:1000;cursor:pointer;background:#ffb340;color:#2b1e12}
+  .btn.ghost{background:transparent;color:#ffd58a;border:1px solid #8a6535}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn[hidden]{display:none}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+  .modecard{border:2px solid #8a6535;background:rgba(255,247,232,.06);color:#fff7e8;border-radius:18px;
+    padding:22px 12px;cursor:pointer;text-align:center;transition:.15s}
+  .modecard:hover{transform:translateY(-2px);border-color:#ffb340;background:rgba(255,179,64,.12)}
+  .modecard .big{font-size:clamp(24px,6vw,34px);font-weight:1000;margin:6px 0}
+  .modecard .desc{color:#e8cfa8;font-size:15px;line-height:1.5}
+  /* 대장간 전경 (시각 성장) */
+  .workshop{background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(255,150,50,.07));
+    border:1px solid #6b4c2a;border-radius:18px;padding:12px 10px 10px;margin-bottom:6px}
+  .workshop .flags{font-size:24px;min-height:30px;letter-spacing:8px}
+  .workshop .scene{position:relative;height:96px}
+  .workshop .wfire{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);line-height:1;
+    filter:drop-shadow(0 0 16px rgba(255,140,40,.85))}
+  .workshop .wfire.blue{filter:hue-rotate(160deg) drop-shadow(0 0 20px rgba(80,180,255,.95))}
+  .workshop .wfire.gold{filter:hue-rotate(18deg) saturate(1.7) drop-shadow(0 0 26px rgba(255,205,40,1))}
+  .workshop .wfire.dragon{filter:hue-rotate(-32deg) saturate(2) drop-shadow(0 0 32px rgba(255,60,20,1))}
+  .workshop .whammer{position:absolute;left:calc(50% + 40px);bottom:34px;font-size:44px;transform:rotate(18deg)}
+  .workshop .whammer.mithril{filter:drop-shadow(0 0 12px rgba(120,220,255,.95))}
+  .workshop .wanvil{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:28px}
+  .shelf{display:flex;justify-content:center;gap:14px;border-top:5px solid #7a552e;margin-top:8px;padding-top:8px;flex-wrap:wrap}
+  .shelf .slot{text-align:center;width:64px}
+  .shelf .slot .ic{font-size:32px;line-height:1.15}
+  .shelf .slot .nm{font-size:12.5px;font-weight:800;color:#e8cfa8;line-height:1.3}
+  .shelf .slot.locked{opacity:.32;filter:grayscale(1)}
+  .product{margin:14px auto 4px;max-width:340px;border-radius:18px;padding:18px 12px 14px;display:none;
+    background:#fff7e8;color:#2b1e12;border:3px solid #b9a888}
+  .product.show{display:block;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.4) rotate(-4deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+  .product .grade{font-weight:1000;font-size:16px;letter-spacing:2px}
+  .product .val{font-size:clamp(38px,10vw,54px);font-weight:1000;line-height:1.35}
+  .product .drop{font-size:16px;font-weight:900;color:#7a552e;margin-top:4px}
+  .product.rare{border-color:#4db2ff;box-shadow:0 0 26px rgba(77,178,255,.75)}
+  .product.rare .grade{color:#1c7ed6}
+  .product.legend{border-color:#ffb340;background:linear-gradient(160deg,#fff3c4,#ffd76e);
+    box-shadow:0 0 44px rgba(255,190,40,.95)}
+  .product.legend .grade{color:#e8590c}
+  .popup{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-size:34px;font-weight:1000;
+    color:#ffe066;text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none;animation:rise 1.1s ease forwards;z-index:5}
+  @keyframes rise{0%{opacity:0;margin-top:16px}18%{opacity:1}100%{opacity:0;margin-top:-56px}}
+  .fly{position:fixed;z-index:60;font-size:34px;pointer-events:none;transform:translate(-50%,-50%);
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.55))}
+  #sparks{position:fixed;inset:0;pointer-events:none;z-index:40}
+  #flash{position:fixed;inset:0;background:radial-gradient(circle,#fff8d6,#ffb340 70%);opacity:0;
+    pointer-events:none;z-index:39}
+  #flash.go{animation:flash .8s ease}
+  @keyframes flash{0%{opacity:0}18%{opacity:.92}100%{opacity:0}}
+  .dexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px}
+  .dexitem{background:#fff7e8;color:#2b1e12;border-radius:14px;padding:12px 6px;text-align:center;
+    border:3px solid #b9a888;position:relative}
+  .dexitem .v{font-size:25px;font-weight:1000;line-height:1.35}
+  .dexitem .g{font-size:13px;font-weight:900;color:#8a6d3b}
+  .dexitem.rare{border-color:#4db2ff}.dexitem.rare .g{color:#1c7ed6}
+  .dexitem.legend{border-color:#ffb340;background:linear-gradient(160deg,#fff3c4,#ffd76e)}
+  .dexitem.legend .g{color:#e8590c}
+  .dexitem .cnt{position:absolute;top:-9px;right:-7px;background:#e8590c;color:#fff;border-radius:999px;
+    min-width:26px;height:26px;line-height:26px;font-weight:1000;font-size:14px;padding:0 6px}
+  .resultgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;text-align:left}
+  .resultgrid div{background:rgba(255,247,232,.07);border:1px solid #6b4c2a;border-radius:14px;padding:12px 14px;font-size:16px}
+  .resultgrid b{color:#ffd58a;font-size:21px}
+  .goalbox{background:linear-gradient(160deg,rgba(255,179,64,.22),rgba(255,122,47,.12));
+    border:2px dashed #ffb340;border-radius:16px;padding:14px 16px;margin:12px 0;font-size:17px;line-height:1.55}
+  .goalbox b{color:#ffe066}
+  /* 상점 */
+  .shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;text-align:left}
+  .shopitem{background:rgba(255,247,232,.07);border:2px solid #6b4c2a;border-radius:16px;padding:14px}
+  .shopitem.owned{border-color:#4caf50;background:rgba(76,175,80,.13)}
+  .shopitem .ic{font-size:40px;line-height:1.1}
+  .shopitem .nm{font-size:19px;font-weight:1000;margin:4px 0}
+  .shopitem .ds{color:#e8cfa8;font-size:14.5px;line-height:1.5;min-height:44px}
+  .shopitem .cost{font-weight:900;font-size:15.5px;margin:8px 0}
+  .shopitem .cost .lack{color:#ff9d7a}
+  .shopitem .btn{width:100%;padding:11px 8px;font-size:16px}
+  .shopitem .lv{display:inline-block;background:#6b4c2a;color:#ffe9c4;border-radius:999px;
+    padding:2px 10px;font-size:13px;font-weight:1000;margin-left:6px;vertical-align:middle}
+  .shopitem.maxed{border-color:#ffb340;background:rgba(255,179,64,.14)}
+  .shopcat{grid-column:1/-1;text-align:left;font-size:20px;font-weight:1000;color:#ffd58a;
+    margin:10px 0 -2px;border-bottom:2px solid #6b4c2a;padding-bottom:5px}
+  .exgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;text-align:left}
+  /* 업적 */
+  .achlist{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px;text-align:left}
+  .achitem{display:flex;gap:12px;align-items:center;background:rgba(255,247,232,.07);
+    border:1px solid #6b4c2a;border-radius:14px;padding:12px 14px}
+  .achitem.locked{opacity:.5;filter:grayscale(.7)}
+  .achitem .ic{font-size:34px}
+  .achitem .nm{font-weight:1000;font-size:17px}
+  .achitem .ds{color:#e8cfa8;font-size:14px;line-height:1.45}
+  .achitem .rw{margin-left:auto;font-weight:900;color:#ffe066;white-space:nowrap;font-size:14.5px}
+  /* 레벨업 모달 */
+  #modalBack{position:fixed;inset:0;background:rgba(10,5,2,.72);z-index:70;display:flex;
+    align-items:center;justify-content:center;padding:16px}
+  #modalBack[hidden]{display:none}
+  .modal{background:linear-gradient(180deg,#4a2f16,#2b1e12);border:3px solid #ffb340;border-radius:24px;
+    max-width:640px;width:100%;padding:26px 20px;text-align:center;box-shadow:0 0 60px rgba(255,170,40,.55);
+    animation:pop .45s cubic-bezier(.2,1.6,.4,1);max-height:92vh;overflow:auto}
+  .modal .big{font-size:clamp(28px,7vw,40px);font-weight:1000}
+  .rewardgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 6px}
+  .rewardcard{border:2px solid #8a6535;background:rgba(255,247,232,.08);color:#fff7e8;border-radius:16px;
+    padding:18px 8px;cursor:pointer;transition:.15s}
+  .rewardcard:hover{transform:translateY(-3px);border-color:#ffb340;background:rgba(255,179,64,.16)}
+  .rewardcard .ic{font-size:42px;line-height:1.15}
+  .rewardcard .nm{font-weight:1000;font-size:16.5px;margin:6px 0 4px;line-height:1.35}
+  .rewardcard .ds{color:#e8cfa8;font-size:13.5px;line-height:1.45}
+  /* 토스트 */
+  #toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;
+    display:flex;flex-direction:column;gap:8px;align-items:center;width:min(94vw,520px);pointer-events:none}
+  .toast{background:linear-gradient(160deg,#5a3a1e,#3a2410);border:2px solid #ffb340;color:#fff7e8;
+    border-radius:16px;padding:12px 18px;font-weight:900;font-size:16px;text-align:center;
+    box-shadow:0 10px 28px rgba(0,0,0,.5);animation:toastin .4s cubic-bezier(.2,1.6,.4,1)}
+  .toast small{display:block;color:#ffd58a;font-weight:800;font-size:14px;margin-top:2px}
+  @keyframes toastin{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:none}}
+  .note{color:#cdb493;font-size:14px;line-height:1.55;margin-top:16px}
+  [hidden]{display:none!important}
+  @media(max-width:520px){
+    .cards,.modes,.shopgrid,.exgrid{gap:9px}button.card{padding:16px 4px}
+    .resultgrid{grid-template-columns:1fr 1fr}
+    .stage{height:92px}.hammer{font-size:44px;left:calc(50% + 26px)}
+    .rewardgrid{grid-template-columns:1fr}
+    .rewardcard{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px}
+    .shelf .slot{width:60px}
+  }
+</style>
+</head>
+<body>
+<canvas id="sparks"></canvas>
+<div id="flash"></div>
+<div id="toasts"></div>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>⚒️ 루트 공방</h1>
+      <p class="sub" id="subtitle">근호를 정리해서 완성품을 만드는 대장간</p>
+    </div>
+    <div class="stats">
+      <span class="pill" id="levelPill">🔨 Lv.1 견습 대장장이</span>
+      <button class="iconbtn" id="shopBtn" type="button">🛒 공방 상점</button>
+      <button class="iconbtn" id="achBtn" type="button">🏅 업적</button>
+      <button class="iconbtn" id="dexBtn" type="button">📖 도감</button>
+      <button class="iconbtn" id="soundBtn" type="button">🔊 효과음</button>
+      <button class="iconbtn" id="bgmBtn" type="button">🎵 BGM</button>
+    </div>
+  </header>
+  <div class="levelbar"><i id="levelProg"></i></div>
+  <div class="inventory" id="inventory"></div>
+
+  <!-- 시작 화면 -->
+  <main class="forge" id="startScreen">
+    <div class="workshop" id="workshop"></div>
+    <div class="problem" style="font-size:clamp(26px,7vw,38px)">오늘은 뭘 만들까요?</div>
+    <p class="step">한 판 10문제 · 연속으로 맞히면 화염 콤보!</p>
+    <div class="modes">
+      <button class="modecard" id="modeSimplify" type="button">
+        <div style="font-size:40px">🧹</div>
+        <div class="big">근호 정리하기</div>
+        <div class="desc"><span class="rad">√<span class="vin vin-num">12</span></span> → 2<span class="rad">√<span class="vin vin-num">3</span></span><br>제곱수를 찾아 밖으로 꺼내기</div>
+      </button>
+      <button class="modecard" id="modeMultiply" type="button">
+        <div style="font-size:40px">✖️</div>
+        <div class="big">곱셈 훈련장</div>
+        <div class="desc"><span class="rad">√<span class="vin vin-num">2</span></span> × <span class="rad">√<span class="vin vin-num">8</span></span> → 4<br>재료 합치고 근호 벗기기</div>
+      </button>
+    </div>
+    <p class="note">완성품 등급에 따라 재료가 떨어져요. 일반 🔩 철광석 · 희귀 🪙 은광석 · 전설 💎 미스릴.<br>
+    모은 재료로 <b>공방 상점</b>에서 장비를 만들면 점수 배율·콤보 보호·오답 지우기가 실제로 강해져요!</p>
+  </main>
+
+  <!-- 게임 화면 -->
+  <main class="forge" id="gameScreen" hidden>
+    <div class="stats" style="justify-content:center">
+      <span class="pill" id="round">1 / 10</span>
+      <span class="pill" id="score">점수 0</span>
+      <span class="pill" id="modeName"></span>
+      <span class="pill" id="itemPill" hidden></span>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="combo" id="combo"></div>
+    <div class="stage" id="stage">
+      <div class="fire" id="fire">🔥</div>
+      <div class="anvil">🪨</div>
+      <div class="hammer" id="hammer">🔨</div>
+    </div>
+    <div class="problem" id="problem"></div>
+    <div class="step" id="step"></div>
+    <div class="product" id="product">
+      <div class="grade" id="productGrade"></div>
+      <div class="val" id="productVal"></div>
+      <div class="drop" id="productDrop"></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="msg" id="msg"></div>
+    <div class="row">
+      <button class="btn ghost" id="lensBtn" type="button" hidden>🔍 확대경</button>
+      <button class="btn ghost" id="hintBtn" type="button">힌트 보기</button>
+      <button class="btn" id="nextBtn" type="button" hidden>다음 재료 →</button>
+      <button class="btn ghost" id="quitBtn" type="button">그만하기</button>
+    </div>
+  </main>
+
+  <!-- 결과 화면 -->
+  <main class="forge" id="resultScreen" hidden>
+    <div style="font-size:54px">🏆</div>
+    <div class="problem" style="font-size:clamp(26px,7vw,38px)">오늘의 대장간 마감!</div>
+    <div class="resultgrid" id="resultGrid"></div>
+    <div class="goalbox" id="goalBox"></div>
+    <div class="msg" id="resultMsg"></div>
+    <div class="row">
+      <button class="btn" id="againBtn" type="button">한 판 더!</button>
+      <button class="btn ghost" id="resultShopBtn" type="button">🛒 공방 상점</button>
+      <button class="btn ghost" id="homeBtn" type="button">처음으로</button>
+    </div>
+  </main>
+
+  <!-- 상점 화면 -->
+  <main class="forge" id="shopScreen" hidden>
+    <div class="problem" style="font-size:clamp(26px,7vw,36px)">🛒 공방 상점</div>
+    <p class="step">재료로 장비를 만들면 게임이 실제로 강해져요</p>
+    <div class="shopgrid" id="shopGrid"></div>
+    <div class="exgrid" id="shopExchange"></div>
+    <div class="row"><button class="btn" id="shopCloseBtn" type="button">돌아가기</button></div>
+  </main>
+
+  <!-- 업적 화면 -->
+  <main class="forge" id="achScreen" hidden>
+    <div class="problem" style="font-size:clamp(26px,7vw,36px)">🏅 업적</div>
+    <p class="step" id="achSummary"></p>
+    <div class="achlist" id="achList"></div>
+    <div class="row"><button class="btn" id="achCloseBtn" type="button">돌아가기</button></div>
+  </main>
+
+  <!-- 도감 화면 -->
+  <main class="forge" id="dexScreen" hidden>
+    <div class="problem" style="font-size:clamp(26px,7vw,36px)">📖 완성품 도감</div>
+    <p class="step" id="dexSummary"></p>
+    <div class="dexgrid" id="dexGrid"></div>
+    <div class="row"><button class="btn" id="dexCloseBtn" type="button">돌아가기</button></div>
+  </main>
+
+  <p class="note">도감·레벨·재료·장비는 이 기기에 저장돼요. 파일만 열면 인터넷 없이 동작합니다.</p>
+</div>
+
+<!-- 레벨업 보상 모달 -->
+<div id="modalBack" hidden>
+  <div class="modal">
+    <div style="font-size:60px" id="modalIcon">🎉</div>
+    <div class="big" id="modalTitle">대장간 레벨업!</div>
+    <p class="step" id="modalSub">보상 3개 중 1개를 고르세요</p>
+    <div class="rewardgrid" id="rewardGrid"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ---------- 순수 로직 (node 검증 가능) ---------- */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function simplify(coef,inside){let c=coef,n=inside;for(let k=2;k*k<=n;k++){while(n%(k*k)===0){n/=k*k;c*=k;}}return[c,n];}
+function fmt(c,n){if(n===1)return String(c);return (c===1?'':c)+'√'+n;}
+/* 표시용 변환: √12, 2√3, √(4×3)의 근호 안에 가로선(빈쿨럼)을 얹은 HTML로 바꾼다.
+   판정용 값(o.t 등)은 그대로 두고 화면에 넣을 때만 쓴다. √ 뒤에 숫자/괄호가 없으면(예: '√를 벗긴') 그대로 둔다. */
+function radHTML(s){return String(s).replace(/√(\([^)]*\)|\d+)/g,(m,g)=>'<span class="rad">√<span class="vin'+(g[0]==='('?'':' vin-num')+'">'+g+'</span></span>');}
+/* 모루 단계가 오르면 콤보 배율이 더 빨리·더 높게 오른다 */
+const COMBO_TABLE=[
+  [[8,3],[5,2],[3,1.5]],
+  [[8,3],[5,2],[2,1.5]],
+  [[7,3],[4,2],[2,1.5]],
+  [[6,3.5],[4,2.5],[2,1.5]]
+];
+function comboMult(combo,anvilLv){
+  const t=COMBO_TABLE[Math.min(3,anvilLv||0)];
+  for(const [at,mult] of t)if(combo>=at)return mult;
+  return 1;
+}
+function comboTier(combo,anvilLv){
+  const t=COMBO_TABLE[Math.min(3,anvilLv||0)];
+  for(let i=0;i<t.length;i++)if(combo>=t[i][0])return 3-i;
+  return 0;
+}
+function comboFirstAt(anvilLv){return COMBO_TABLE[Math.min(3,anvilLv||0)][2][0];}
+
+const SQUAREFREE=[2,3,5,6,7,10,11,13,14,15];
+function makeSimplifyProblem(round){
+  let finC,finN,inside,tries=0;
+  do{
+    finC=round<3?rnd(2,4):rnd(2,7);
+    finN=SQUAREFREE[rnd(0,SQUAREFREE.length-1)];
+    inside=finC*finC*finN;tries++;
+  }while(inside>144&&tries<50);
+  return{mode:'simplify',inside,finC,finN,hard:inside>=72?2:(inside>=36?1:0)};
+}
+const PAIRS=[[2,8],[3,12],[5,20],[2,18],[3,27],[6,24],[8,18],[12,27],[5,45],[7,28],[10,40],[6,54],[4,9],[9,16]];
+function makeMultiplyProblem(round){
+  let a,c,b,d;
+  if(round<3){a=1;c=1;[b,d]=PAIRS[rnd(0,5)];}
+  else{a=rnd(2,4);c=rnd(2,3);[b,d]=PAIRS[rnd(0,PAIRS.length-1)];}
+  const midC=a*c,midN=b*d,[finC,finN]=simplify(midC,midN);
+  return{mode:'multiply',a,b,c,d,midC,midN,finC,finN,hard:midN>=200?2:(midN>=80?1:0)};
+}
+function makeProblem(mode,round){return mode==='simplify'?makeSimplifyProblem(round):makeMultiplyProblem(round);}
+
+function dedupeFill(opts,fillers){
+  const seen=new Set();opts=opts.filter(o=>!seen.has(o.t)&&seen.add(o.t));
+  for(const f of fillers){if(opts.length>=4)break;if(!seen.has(f.t)){opts.push(f);seen.add(f.t);}}
+  return shuffle(opts.slice(0,4));
+}
+function optionsFor(p,phase){
+  if(p.mode==='simplify'&&phase===1){
+    const sq=p.finC*p.finC;
+    const opts=[{t:'√('+sq+'×'+p.finN+')',ok:true}];
+    for(let f=2;f*f<p.inside;f++){
+      if(p.inside%f===0&&Math.sqrt(f)%1!==0){opts.push({t:'√('+f+'×'+(p.inside/f)+')',
+        why:'곱은 맞지만 <b>'+f+'는 제곱수가 아니에요</b>. 4, 9, 16, 25 같은 제곱수를 찾아요.'});break;}
+    }
+    opts.push({t:'√('+p.finC+'×'+(p.finC*p.finN)+')',
+      why:'밖으로 꺼낼 수는 <b>제곱수</b>여야 해요. '+p.finC+'가 아니라 '+p.finC+'²='+sq+'를 찾아요.'});
+    const sq2=(p.finC+1)*(p.finC+1);
+    opts.push({t:'√('+sq2+'×'+p.finN+')',
+      why:sq2+'×'+p.finN+'는 √'+p.inside+'보다 커요. 곱해서 <b>'+p.inside+'</b>가 되는지 확인해요.'});
+    const fillers=[];
+    for(let k=2;k<=9;k++)fillers.push({t:'√('+(k*k)+'×'+Math.max(2,p.finN+k-2)+')',
+      why:'곱해서 <b>'+p.inside+'</b>가 되고, 앞 수가 제곱수인 카드를 찾아요.'});
+    return dedupeFill(opts,fillers);
+  }
+  if(p.mode==='simplify'&&phase===2){
+    const opts=[
+      {t:fmt(p.finC,p.finN),ok:true},
+      {t:fmt(p.finC*p.finC,p.finN),why:'꺼낼 때 <b>√를 벗긴 수</b>가 나와요. '+(p.finC*p.finC)+'가 아니라 '+p.finC+'예요.'},
+      {t:fmt(p.finC+1,p.finN),why:'√'+(p.finC*p.finC)+' = '+p.finC+'예요. 하나씩 세어 보세요.'},
+      {t:fmt(p.finC,p.finN+1),why:'근호 안에 <b>남는 수</b>를 다시 확인해요.'}
+    ];
+    const fillers=[2,3,4,5,6].map(k=>({t:fmt(p.finC+k,p.finN),why:'√'+(p.finC*p.finC)+'가 얼마인지 먼저 생각해요.'}));
+    return dedupeFill(opts,fillers);
+  }
+  if(p.mode==='multiply'&&phase===1){
+    const opts=[
+      {t:fmt(p.midC,p.midN),ok:true},
+      {t:fmt(p.a+p.c===p.midC?p.midC+1:p.a+p.c,p.midN),why:'계수는 더하는 게 아니라 <b>곱해요</b>.'},
+      {t:fmt(p.midC,p.b+p.d),why:'근호 안도 더하지 않고 <b>곱해요</b>.'},
+      {t:fmt(p.midC+p.midN,1),why:'계수와 근호 안은 서로 다른 재료예요. 따로 곱해요.'}
+    ];
+    const fillers=[2,3,4,5].map(k=>({t:fmt(p.midC+k,p.midN),why:'계수끼리, 근호 안끼리 각각 곱해요.'}));
+    return dedupeFill(opts,fillers);
+  }
+  const opts=[
+    {t:fmt(p.finC,p.finN),ok:true},
+    {t:fmt(p.midC,p.midN),why:'아직 근호 안에 <b>제곱수</b>가 숨어 있어요. 밖으로 꺼내야 완성품이에요.'},
+    {t:fmt(p.finC+1,p.finN),why:'꺼낸 수는 계수에 <b>곱해져요</b>. 하나씩 세어 보세요.'},
+    p.finN===1
+      ?{t:fmt(p.finC,2),why:'근호 안이 1이 되면 근호는 사라져요.'}
+      :{t:fmt(p.finC,p.finN+1),why:'제곱수를 꺼낸 뒤 근호 안에 <b>남는 수</b>를 다시 확인해요.'}
+  ];
+  const fillers=[2,3,4,5].map(k=>({t:fmt(p.finC+k,p.finN===1?2:p.finN),why:'한 단계씩 다시 계산해 보세요.'}));
+  return dedupeFill(opts,fillers);
+}
+function rollGrade(hard,combo,legendBonus,rareBonus){
+  const legendP=0.04+hard*0.03+Math.min(combo,10)*0.008+(legendBonus||0);
+  const rareP=0.20+hard*0.07+Math.min(combo,10)*0.015+(rareBonus||0);
+  const r=Math.random();
+  if(r<legendP)return'legend';
+  if(r<legendP+rareP)return'rare';
+  return'normal';
+}
+const GRADE_INFO={normal:{label:'일반',mult:1},rare:{label:'희귀',mult:1.5},legend:{label:'전설',mult:3}};
+const LEVELS=[
+  {at:0,icon:'🔨',title:'견습 대장장이'},
+  {at:300,icon:'⚒️',title:'초보 대장장이'},
+  {at:800,icon:'🛠️',title:'숙련공'},
+  {at:1600,icon:'🔥',title:'장인'},
+  {at:3000,icon:'💎',title:'명장'},
+  {at:5000,icon:'👑',title:'전설의 대장장이'}
+];
+function levelOf(total){let lv=1;LEVELS.forEach((L,i)=>{if(total>=L.at)lv=i+1;});return lv;}
+
+/* ---------- 보상 시스템 로직 ---------- */
+const MAT_INFO={
+  iron:{icon:'🔩',label:'철광석'},
+  silver:{icon:'🪙',label:'은광석'},
+  mithril:{icon:'💎',label:'미스릴'}
+};
+const BAG_CHANCE=[0,0.3,0.6,1]; // 재료 가방: 일반 완성품 철광석 +1 확률
+function dropFor(grade,combo,opts){
+  opts=opts||{};
+  const d=grade==='legend'?{silver:1,mithril:1}
+        :grade==='rare'?{iron:1,silver:1}
+        :{iron:1};
+  if(grade==='legend'&&(opts.forgeLv||0)>=3){d.silver*=2;d.mithril*=2;} // 용의 화로: 전설 재료 2배
+  if(grade==='normal'&&Math.random()<BAG_CHANCE[Math.min(3,opts.bagLv||0)])d.iron+=1;
+  if(combo>=8)d.iron=(d.iron||0)+1; // 화염 콤보 보너스
+  return d;
+}
+function defaultSave(collection){
+  // v2 세이브(도감)에서 통계를 추정해 마이그레이션
+  const keys=Object.keys(collection||{});
+  let products=0,legends=0;
+  keys.forEach(k=>{products+=collection[k].count||0;
+    if(collection[k].grade==='legend')legends+=collection[k].count||0;});
+  return{
+    materials:{iron:0,silver:0,mithril:0},
+    equip:{hammer:0,glove:0,lens:0,forge:0,anvil:0,charm:0,bag:0,bench:0,sign:0},
+    gloveCharges:0,       // 레벨업 보상 등으로 얻은 추가 보호 횟수 (소모형)
+    lensBonus:0,          // 확대경 판당 추가 사용 횟수 (영구)
+    boostNext:false,      // 다음 판 점수 x1.5
+    achievements:{},
+    stats:{productsTotal:products,legendTotal:legends,bestCombo:0,gamesPlayed:0}
+  };
+}
+function normalizeSave(raw,collection){
+  const d=defaultSave(collection);
+  if(!raw||typeof raw!=='object')return d;
+  const s=Object.assign({},d,raw);
+  s.materials=Object.assign({iron:0,silver:0,mithril:0},raw.materials||{});
+  s.equip=Object.assign({hammer:0,glove:0,lens:0,forge:0,anvil:0,charm:0,bag:0,bench:0,sign:0},raw.equip||{});
+  // v3.6 이하 세이브 마이그레이션: 보유 여부(true)를 1단계로 변환
+  Object.keys(s.equip).forEach(k=>{
+    if(s.equip[k]===true)s.equip[k]=1;
+    else if(s.equip[k]===false)s.equip[k]=0;
+    s.equip[k]=Math.max(0,Math.min(3,Math.floor(s.equip[k])||0));
+  });
+  s.stats=Object.assign({},d.stats,raw.stats||{});
+  s.achievements=raw.achievements||{};
+  return s;
+}
+const HAMMERS=[
+  {tier:0,icon:'🔨',name:'기본 망치',mult:1},
+  {tier:1,icon:'⚒️',name:'철 망치',mult:1.2,cost:{iron:8}},
+  {tier:2,icon:'🛠️',name:'은 망치',mult:1.5,cost:{iron:5,silver:6}},
+  {tier:3,icon:'🔨',name:'미스릴 망치',mult:2,cost:{silver:6,mithril:4}}
+];
+const FORGE_NAMES=['기본 화로','푸른 화로','황금 화로','용의 화로'];
+const FORGE_LEGEND=[0,0.03,0.06,0.10];   // 화로 전설 확률 보너스
+const FORGE_RARE=[0,0,0.04,0.06];       // 화로 희귀 확률 보너스
+const CHARM_LEGEND=[0,0.01,0.02,0.04];  // 행운 부적 전설 보너스
+const CHARM_RARE=[0,0.04,0.08,0.12];    // 행운 부적 희귀 보너스
+const GLOVE_PER=[0,1,2,3];              // 보호 장갑 판당 보호 횟수
+const LENS_PER=[0,2,3,3];               // 확대경 판당 사용 횟수
+const LENS_REMOVE=[0,1,1,2];            // 확대경 1회당 지우는 오답 수
+const BENCH_BONUS=[null,{iron:3},{iron:3,silver:1},{iron:5,silver:2}]; // 새 도감 등록 보너스
+const SIGN_BONUS=[0,0.10,0.20,0.35];    // 간판: 판 종료 명성 보너스 비율
+function hammerMult(s){return HAMMERS[s.equip.hammer].mult;}
+function legendBonus(s){return FORGE_LEGEND[s.equip.forge]+CHARM_LEGEND[s.equip.charm];}
+function rareBonus(s){return FORGE_RARE[s.equip.forge]+CHARM_RARE[s.equip.charm];}
+function lensPerGame(s){return LENS_PER[s.equip.lens]+s.lensBonus;}
+function lensRemoveCount(s){return LENS_REMOVE[s.equip.lens];}
+function gloveBasePerGame(s){return GLOVE_PER[s.equip.glove];}
+function glovePerGame(s){return gloveBasePerGame(s)+s.gloveCharges;}
+function gloveScoreBonus(s){return s.equip.glove>=3?20:0;}
+function benchBonus(s){return BENCH_BONUS[s.equip.bench];}
+function signBonusRate(s){return SIGN_BONUS[s.equip.sign];}
+/* 상점 아이템 정의: tiers[i]는 (i+1)단계로 올릴 때의 이름·효과·비용 */
+const ITEM_DEFS=[
+ {id:'hammer',icon:'⚒️',cat:'🔨 도구',name:'망치',tiers:[
+   {name:'철 망치',desc:'기본 점수 x1.2',cost:{iron:8}},
+   {name:'은 망치',desc:'기본 점수 x1.5',cost:{iron:5,silver:6}},
+   {name:'미스릴 망치',desc:'기본 점수 x2',cost:{silver:6,mithril:4}}]},
+ {id:'glove',icon:'🧤',cat:'🔨 도구',name:'보호 장갑',tiers:[
+   {name:'보호 장갑',desc:'한 판에 1회, 틀려도 콤보 유지 (매 판 충전)',cost:{iron:10,silver:3}},
+   {name:'튼튼한 보호 장갑',desc:'한 판에 2회 콤보 보호',cost:{iron:14,silver:2}},
+   {name:'미스릴 보호 장갑',desc:'한 판에 3회 콤보 보호 + 보호 발동 시 점수 +20',cost:{silver:5,mithril:1}}]},
+ {id:'lens',icon:'🔍',cat:'🔨 도구',name:'확대경',tiers:[
+   {name:'확대경',desc:'한 판에 2회, 오답 1개 지우기',cost:{silver:4}},
+   {name:'정밀 확대경',desc:'한 판에 3회, 오답 1개 지우기',cost:{iron:10,silver:2}},
+   {name:'현자의 확대경',desc:'한 판에 3회, 오답 2개 지우기',cost:{silver:5,mithril:1}}]},
+ {id:'anvil',icon:'🪨',cat:'🔨 도구',name:'모루',tiers:[
+   {name:'철 모루',desc:'콤보 배율이 2연속부터 x1.5로 시작',cost:{iron:10}},
+   {name:'은 모루',desc:'4연속 x2 · 7연속 x3 (배율이 더 빨리 상승)',cost:{iron:14,silver:2}},
+   {name:'미스릴 모루',desc:'2연속 x1.5 · 4연속 x2.5 · 6연속 x3.5',cost:{silver:5,mithril:1}}]},
+ {id:'charm',icon:'🍀',cat:'🔨 도구',name:'행운 부적',tiers:[
+   {name:'행운 부적',desc:'희귀 확률 +4%p · 전설 확률 +1%p',cost:{iron:8,silver:2}},
+   {name:'은 행운 부적',desc:'희귀 확률 +8%p · 전설 확률 +2%p',cost:{iron:12,silver:3}},
+   {name:'미스릴 행운 부적',desc:'희귀 확률 +12%p · 전설 확률 +4%p',cost:{silver:6,mithril:2}}]},
+ {id:'bag',icon:'🎒',cat:'🔨 도구',name:'재료 가방',tiers:[
+   {name:'재료 가방',desc:'일반 완성품에서 철광석 +1 (30% 확률)',cost:{iron:8}},
+   {name:'큰 재료 가방',desc:'일반 완성품에서 철광석 +1 (60% 확률)',cost:{iron:12,silver:2}},
+   {name:'마법 재료 가방',desc:'일반 완성품에서 철광석 +1 (항상)',cost:{silver:5,mithril:1}}]},
+ {id:'forge',icon:'🔥',cat:'🏠 시설',name:'화로',tiers:[
+   {name:'푸른 화로',desc:'힌트 점수 감소 없음 · 전설 확률 +3%p',cost:{iron:12,silver:4}},
+   {name:'황금 화로',desc:'힌트 무료 · 전설 +6%p · 희귀 +4%p',cost:{iron:14,silver:3}},
+   {name:'용의 화로',desc:'힌트 무료 · 전설 +10%p · 희귀 +6%p · 전설 재료 2배',cost:{silver:7,mithril:2}}]},
+ {id:'bench',icon:'🪑',cat:'🏠 시설',name:'작업대',tiers:[
+   {name:'작업대',desc:'도감에 새 완성품 등록 시 철광석 +3',cost:{iron:10,silver:1}},
+   {name:'넓은 작업대',desc:'새 도감 등록 시 철광석 +3 · 은광석 +1',cost:{iron:12,silver:2}},
+   {name:'장인의 작업대',desc:'새 도감 등록 시 철광석 +5 · 은광석 +2',cost:{silver:5,mithril:1}}]},
+ {id:'sign',icon:'🪧',cat:'🏠 시설',name:'공방 간판',tiers:[
+   {name:'나무 간판',desc:'판 종료 시 명성(누적 점수) +10% 보너스',cost:{iron:8,silver:1}},
+   {name:'철 간판',desc:'판 종료 시 명성 +20% 보너스',cost:{iron:12,silver:2}},
+   {name:'황금 간판',desc:'판 종료 시 명성 +35% 보너스',cost:{silver:5,mithril:1}}]}
+];
+function itemLevel(s,id){return s.equip[id]||0;}
+function itemMaxLevel(def){return def.tiers.length;}
+function itemNextTier(s,def){
+  const lv=itemLevel(s,def.id);
+  return lv>=def.tiers.length?null:def.tiers[lv];
+}
+function itemCurrentName(s,def){
+  const lv=itemLevel(s,def.id);
+  if(def.id==='hammer')return HAMMERS[lv].name;
+  if(def.id==='forge')return FORGE_NAMES[lv];
+  return lv===0?def.name+' (미제작)':def.tiers[lv-1].name;
+}
+const SHOP_ITEMS=ITEM_DEFS.map(def=>({
+  id:def.id,icon:def.icon,name:def.name,cat:def.cat,def,
+  level:s=>itemLevel(s,def.id),
+  maxLevel:def.tiers.length,
+  desc:s=>{
+    const lv=itemLevel(s,def.id),next=itemNextTier(s,def);
+    if(!next)return '최고 단계 완성! '+def.tiers[def.tiers.length-1].desc;
+    return (lv>0?'지금: '+def.tiers[lv-1].desc+' → ':'')+'다음: '+next.name+' · '+next.desc;
+  },
+  cost:s=>{const n=itemNextTier(s,def);return n?n.cost:null;},
+  owned:s=>itemLevel(s,def.id)>=def.tiers.length
+}));
+function canAfford(s,cost){
+  if(!cost)return false;
+  return Object.keys(cost).every(k=>(s.materials[k]||0)>=cost[k]);
+}
+function missingFor(s,cost){
+  if(!cost)return{};
+  const m={};
+  Object.keys(cost).forEach(k=>{const lack=cost[k]-(s.materials[k]||0);if(lack>0)m[k]=lack;});
+  return m;
+}
+function craft(s,id){
+  const item=SHOP_ITEMS.find(i=>i.id===id);
+  if(!item||item.owned(s))return{ok:false,reason:'owned'};
+  const cost=item.cost(s);
+  if(!canAfford(s,cost))return{ok:false,reason:'materials'};
+  Object.keys(cost).forEach(k=>{s.materials[k]-=cost[k];});
+  s.equip[id]=itemLevel(s,id)+1;
+  return{ok:true,cost,level:s.equip[id]};
+}
+/* 재료 교환 (한 방향만) */
+const EXCHANGES=[
+  {id:'ironToSilver',icon:'🔄',name:'철광석 → 은광석',give:{iron:10},get:{silver:1}},
+  {id:'silverToMithril',icon:'🔄',name:'은광석 → 미스릴',give:{silver:6},get:{mithril:1}}
+];
+function exchange(s,id){
+  const ex=EXCHANGES.find(e=>e.id===id);
+  if(!ex||!canAfford(s,ex.give))return{ok:false,reason:'materials'};
+  Object.keys(ex.give).forEach(k=>{s.materials[k]-=ex.give[k];});
+  addMaterials(s,ex.get);
+  return{ok:true};
+}
+function addMaterials(s,drop){
+  Object.keys(drop).forEach(k=>{s.materials[k]=(s.materials[k]||0)+drop[k];});
+}
+function nextGoal(s){
+  // 다음 제작 목표: 아직 최고 단계가 아닌 장비 중 재료가 가장 적게 부족한 것
+  let best=null;
+  SHOP_ITEMS.forEach(item=>{
+    if(item.owned(s))return;
+    const cost=item.cost(s),miss=missingFor(s,cost);
+    const lackTotal=Object.values(miss).reduce((a,b)=>a+b,0);
+    const name=itemNextTier(s,item.def).name;
+    if(!best||lackTotal<best.lackTotal)best={id:item.id,name,icon:item.icon,cost,miss,lackTotal};
+  });
+  return best;
+}
+const REWARD_POOL=[
+  {id:'iron',icon:'🔩',name:'철광석 6개',desc:'장비 제작 재료',apply:s=>addMaterials(s,{iron:6})},
+  {id:'silver',icon:'🪙',name:'은광석 3개',desc:'희귀 장비 재료',apply:s=>addMaterials(s,{silver:3})},
+  {id:'mithril',icon:'💎',name:'미스릴 1개',desc:'전설 장비 재료',apply:s=>addMaterials(s,{mithril:1})},
+  {id:'glove',icon:'🧤',name:'보호 장갑 충전권',desc:'틀려도 콤보 보호 +1회 (보관 가능)',apply:s=>{s.gloveCharges++;}},
+  {id:'lens',icon:'🔍',name:'확대경 강화',desc:'판당 오답 지우기 +1회 (영구)',apply:s=>{s.lensBonus++;}},
+  {id:'boost',icon:'🚀',name:'점수 부스트',desc:'다음 판 모든 점수 x1.5',apply:s=>{s.boostNext=true;}},
+  {id:'score',icon:'⭐',name:'명성 +150',desc:'대장간 누적 점수 +150',apply:(s,ctx)=>{ctx.addTotal(150);}}
+];
+function rewardChoices(){
+  return shuffle(REWARD_POOL).slice(0,3);
+}
+const ACHIEVEMENTS=[
+  {id:'firstLegend',icon:'👑',name:'첫 전설',desc:'전설 완성품 1개 제작',
+   reward:{mithril:1},check:(s,c)=>s.stats.legendTotal>=1},
+  {id:'legend5',icon:'💎',name:'전설 수집가',desc:'전설 완성품 5개 제작',
+   reward:{mithril:2},check:(s,c)=>s.stats.legendTotal>=5},
+  {id:'legend15',icon:'🏆',name:'전설의 손',desc:'전설 완성품 15개 제작',
+   reward:{mithril:4,silver:4},check:(s,c)=>s.stats.legendTotal>=15},
+  {id:'combo8',icon:'🔥',name:'화염 콤보',desc:'8연속 콤보 달성',
+   reward:{silver:2},check:s=>s.stats.bestCombo>=8},
+  {id:'combo10',icon:'🌋',name:'용광로',desc:'10연속 콤보 달성 (한 판 만점 행진)',
+   reward:{mithril:2},check:s=>s.stats.bestCombo>=10},
+  {id:'dex10',icon:'📖',name:'도감 수집가',desc:'도감 10종류 수집',
+   reward:{iron:5},check:(s,c)=>Object.keys(c).length>=10},
+  {id:'dex20',icon:'📚',name:'도감 마스터',desc:'도감 20종류 수집',
+   reward:{silver:4},check:(s,c)=>Object.keys(c).length>=20},
+  {id:'products50',icon:'⚒️',name:'백 번의 망치질',desc:'완성품 누적 50개 제작',
+   reward:{iron:8,silver:2},check:s=>s.stats.productsTotal>=50},
+  {id:'mithrilHammer',icon:'🛠️',name:'미스릴 망치 장인',desc:'미스릴 망치 제작',
+   reward:{mithril:2},check:s=>s.equip.hammer>=3},
+  {id:'fullEquip',icon:'🎖️',name:'완전 무장 대장간',desc:'모든 장비 최고 단계 달성',
+   reward:{mithril:3},check:s=>ITEM_DEFS.every(d=>itemLevel(s,d.id)>=d.tiers.length)},
+  {id:'games10',icon:'🎮',name:'단골 대장장이',desc:'10판 플레이',
+   reward:{silver:3},check:s=>s.stats.gamesPlayed>=10}
+];
+function checkAchievements(s,collection){
+  const newly=[];
+  ACHIEVEMENTS.forEach(a=>{
+    if(!s.achievements[a.id]&&a.check(s,collection)){
+      s.achievements[a.id]=true;
+      addMaterials(s,a.reward);
+      newly.push(a);
+    }
+  });
+  return newly;
+}
+function matText(drop){
+  return Object.keys(drop).map(k=>MAT_INFO[k].icon+' '+MAT_INFO[k].label+' '+drop[k]+'개').join(' · ');
+}
+if(typeof module!=='undefined'&&module.exports){
+  module.exports={makeProblem,optionsFor,fmt,simplify,comboMult,comboTier,rollGrade,levelOf,
+    GRADE_INFO,dropFor,defaultSave,normalizeSave,HAMMERS,hammerMult,legendBonus,rareBonus,lensPerGame,
+    lensRemoveCount,glovePerGame,gloveBasePerGame,gloveScoreBonus,benchBonus,signBonusRate,
+    ITEM_DEFS,SHOP_ITEMS,EXCHANGES,exchange,itemLevel,itemNextTier,itemCurrentName,
+    comboFirstAt,canAfford,missingFor,craft,addMaterials,nextGoal,REWARD_POOL,
+    rewardChoices,ACHIEVEMENTS,checkAchievements,matText};
+}
+
+/* ---------- 화면·연출 (브라우저 전용) ---------- */
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+/* v2 세이브 키 유지 + v3 보상 세이브 추가 (마이그레이션) */
+let collection=store.get('rootWorkshopCollection',{});
+let totalScore=store.get('rootWorkshopTotal',0);
+let soundOn=store.get('rootWorkshopSound',true);
+let bgmOn=store.get('rootWorkshopBGM',true);
+let S=normalizeSave(store.get('rootWorkshopSaveV3',null),collection);
+function saveS(){store.set('rootWorkshopSaveV3',S);}
+saveS();
+
+let mode='simplify',round=0,score=0,combo=0,maxCombo=0,cur=null,phase=1,locked=false;
+let miss={},gradeCount={normal:0,rare:0,legend:0},gameDrops={};
+let lensLeft=0,freeGlove=0,boostActive=false,hintUsed=false,pendingRewards=0;
+let currentScreen='startScreen',returnScreen='startScreen';
+const CONCEPTS={simplify:['제곱수 찾기','꺼내기'],multiply:['근호 합치기 (√2×√8 → √16)','근호 벗기기 (√16 → 4)']};
+
+/* 소리 합성 — 망치/모루 절차 합성 + 대장간 lo-fi BGM (v3.5) */
+let AC=null,sfxBus=null,bgmBus=null,noiseBuf=null;
+function audio(){
+  if(!AC){
+    try{
+      AC=new(window.AudioContext||window.webkitAudioContext)();
+      const comp=AC.createDynamicsCompressor();
+      comp.threshold.value=-18;comp.ratio.value=6;comp.connect(AC.destination);
+      sfxBus=AC.createGain();sfxBus.gain.value=0.9;sfxBus.connect(comp);
+      bgmBus=AC.createGain();bgmBus.gain.value=0;bgmBus.connect(comp);
+      noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);
+      const d=noiseBuf.getChannelData(0);
+      for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    }catch(e){}
+  }
+  if(AC&&AC.state==='suspended')AC.resume();
+  return AC;
+}
+function noiseSrc(){const s=AC.createBufferSource();s.buffer=noiseBuf;s.loop=true;return s;}
+function env(g,t,peak,decay){
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),t+0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+decay);
+}
+/* 부드러운 단음 (아르페지오·알림용) */
+function tone(freq,dur,type,vol,when){
+  if(!soundOn)return;const ac=audio();if(!ac)return;
+  const t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol||0.14,t+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(sfxBus);o.start(t);o.stop(t+dur+0.05);
+}
+/* 망치-모루 타격음 파라미터
+   base: 콤보 단계별 기본 주파수(단계가 오를수록 단단하고 밝게)
+   partials: 비조화 배음 [주파수 배율, 상대 음량, 감쇠 시간(초)] — 높은 배음일수록 빨리 사라진다 */
+const HAMMER={
+  base:[660,740,830,930],
+  partials:[[1,0.50,0.55],[1.51,0.34,0.42],[2.09,0.26,0.30],[2.94,0.18,0.20],[4.20,0.11,0.12],[5.87,0.06,0.07]],
+  bodyFreq:165,bodyDecay:0.18
+};
+function hammerSound(opts){
+  opts=opts||{};
+  if(!opts.bgm&&!soundOn)return;const ac=audio();if(!ac)return;
+  const dest=opts.bgm?bgmBus:sfxBus;
+  const tier=Math.min(3,opts.tier||0);
+  const t=ac.currentTime+(opts.when||0);
+  const vol=(opts.vol==null?1:opts.vol)*(opts.distant?0.35:1);
+  const detune=1+(Math.random()-0.5)*0.03; /* 타격마다 미세하게 달라지게 */
+  const base=(opts.legend?560:HAMMER.base[tier])*detune;
+  const ringScale=opts.legend?2.6:(opts.distant?1.4:1);
+  const bright=1+tier*0.35+(opts.legend?0.4:0); /* 콤보가 오를수록 고배음 강조 */
+  /* 1) 금속 어택: 짧은 노이즈 트랜지언트 */
+  const atk=noiseSrc(),af=ac.createBiquadFilter(),ag=ac.createGain();
+  af.type='highpass';af.frequency.value=opts.distant?1200:2800;
+  env(ag,t,0.55*vol,0.045);
+  atk.connect(af).connect(ag).connect(dest);atk.start(t);atk.stop(t+0.08);
+  /* 2) 모루 울림: 비조화 배음 */
+  HAMMER.partials.forEach((p,i)=>{
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';o.frequency.value=base*p[0];
+    const hiBoost=i>=3?bright:1;
+    env(g,t,0.34*p[1]*hiBoost*vol,p[2]*ringScale);
+    let out=g;
+    if(opts.distant){const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;g.connect(lp);out=lp;}
+    o.connect(g);out.connect(dest);o.start(t);o.stop(t+p[2]*ringScale+0.05);
+  });
+  /* 3) 낮은 몸통 울림 */
+  const bo=ac.createOscillator(),bg=ac.createGain();
+  bo.type='sine';
+  bo.frequency.setValueAtTime(HAMMER.bodyFreq,t);
+  bo.frequency.exponentialRampToValueAtTime(88,t+HAMMER.bodyDecay);
+  env(bg,t,0.5*vol,HAMMER.bodyDecay*(opts.legend?1.8:1));
+  bo.connect(bg).connect(dest);bo.start(t);bo.stop(t+0.4);
+  /* 4) 전설: 종소리 계열 긴 울림 추가 */
+  if(opts.legend){
+    [1318.5,1975.5,2637].forEach((f,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.value=f*detune;
+      env(g,t+0.02,0.10/(i+1)*vol,1.6-i*0.35);
+      o.connect(g).connect(dest);o.start(t+0.02);o.stop(t+1.8);
+    });
+  }
+}
+function correctSound(){tone(659.25,0.14,'triangle',0.10);tone(987.77,0.20,'triangle',0.09,0.07);}
+function comboSound(tier){[523.25,659.25,783.99,1046.5].slice(0,2+tier).forEach((f,i)=>tone(f,0.20,'triangle',0.11,i*0.07));}
+function legendSound(){hammerSound({legend:true});[1046.5,1318.5,1568].forEach((f,i)=>tone(f,0.5,'sine',0.08,0.12+i*0.11));}
+function levelSound(){[392,523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,0.45,'triangle',0.12,i*0.11));hammerSound({tier:2,when:0.55,vol:0.8});}
+function craftSound(){hammerSound({tier:1});hammerSound({tier:2,when:0.16});[783.99,987.77,1174.66].forEach((f,i)=>tone(f,0.35,'triangle',0.10,0.34+i*0.09));}
+function shieldSound(){tone(523.25,0.28,'sine',0.12);tone(783.99,0.34,'sine',0.09,0.07);}
+function lensSound(){tone(1174.66,0.10,'sine',0.07);tone(1567.98,0.14,'sine',0.06,0.06);}
+/* 오답: 울림 없이 둔탁한 "텅" */
+function badSound(){
+  if(!soundOn)return;const ac=audio();if(!ac)return;
+  const t=ac.currentTime;
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(148,t);
+  o.frequency.exponentialRampToValueAtTime(72,t+0.16);
+  env(g,t,0.42,0.17);
+  o.connect(g).connect(sfxBus);o.start(t);o.stop(t+0.22);
+  const n=noiseSrc(),f=ac.createBiquadFilter(),ng=ac.createGain();
+  f.type='lowpass';f.frequency.value=520;
+  env(ng,t,0.30,0.07);
+  n.connect(f).connect(ng).connect(sfxBus);n.start(t);n.stop(t+0.1);
+  const p=ac.createOscillator(),pg=ac.createGain();
+  p.type='sine';p.frequency.value=311;
+  env(pg,t,0.07,0.06);
+  p.connect(pg).connect(sfxBus);p.start(t);p.stop(t+0.09);
+}
+
+/* 대장간 lo-fi BGM — 76 BPM, Am7–Dm7–Fmaj7–E7, 붐뱁 드럼 + 장작 소리 + 바이닐 */
+const BGM_CFG={
+  bpm:76,stepsPerBar:16,
+  chords:[
+    {name:'Am7',   bass:110.00,notes:[220.00,261.63,329.63,392.00]},
+    {name:'Dm7',   bass:146.83,notes:[174.61,220.00,261.63,329.63]},
+    {name:'Fmaj7', bass:87.31, notes:[174.61,220.00,261.63,329.63]},
+    {name:'E7',    bass:82.41, notes:[164.81,207.65,246.94,293.66]}
+  ],
+  level:0.16,resultLevel:0.08
+};
+let bgmTimer=null,bgmStep=0,bgmNextTime=0,bgmLoop=0,vinylSrc=null;
+function bgmStepDur(){return 60/BGM_CFG.bpm/4;}
+function bgmLoopDur(){return bgmStepDur()*BGM_CFG.stepsPerBar*BGM_CFG.chords.length;}
+function padChord(ch,t){
+  ch.notes.forEach(f=>{
+    const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();
+    o.type='triangle';o.frequency.value=f;o.detune.value=(Math.random()-0.5)*7;
+    lp.type='lowpass';lp.frequency.value=850;
+    const barDur=bgmStepDur()*16;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.030,t+0.45);
+    g.gain.setValueAtTime(0.030,t+barDur-0.5);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+barDur+0.15);
+    o.connect(lp).connect(g).connect(bgmBus);o.start(t);o.stop(t+barDur+0.2);
+  });
+}
+function epNote(f,t,vol){
+  const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();
+  o.type='sine';o.frequency.value=f;
+  o2.type='sine';o2.frequency.value=f*2;
+  env(g,t,vol,1.15);env(g2,t,vol*0.22,0.35);
+  o.connect(g).connect(bgmBus);o2.connect(g2).connect(bgmBus);
+  o.start(t);o.stop(t+1.25);o2.start(t);o2.stop(t+0.45);
+}
+function bassNote(f,t){
+  const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();
+  o.type='triangle';o.frequency.value=f;
+  lp.type='lowpass';lp.frequency.value=420;
+  env(g,t,0.20,0.85);
+  o.connect(lp).connect(g).connect(bgmBus);o.start(t);o.stop(t+0.95);
+}
+function kick(t){
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type='sine';
+  o.frequency.setValueAtTime(118,t);
+  o.frequency.exponentialRampToValueAtTime(44,t+0.11);
+  env(g,t,0.55,0.14);
+  o.connect(g).connect(bgmBus);o.start(t);o.stop(t+0.18);
+}
+function snare(t){
+  const n=noiseSrc(),f=AC.createBiquadFilter(),g=AC.createGain();
+  f.type='bandpass';f.frequency.value=1750;f.Q.value=0.8;
+  env(g,t,0.20,0.13);
+  n.connect(f).connect(g).connect(bgmBus);n.start(t);n.stop(t+0.17);
+  const o=AC.createOscillator(),og=AC.createGain();
+  o.type='triangle';o.frequency.value=186;
+  env(og,t,0.10,0.08);
+  o.connect(og).connect(bgmBus);o.start(t);o.stop(t+0.11);
+}
+function hat(t,open,vol){
+  const n=noiseSrc(),f=AC.createBiquadFilter(),g=AC.createGain();
+  f.type='highpass';f.frequency.value=7200;
+  env(g,t,vol,open?0.22:0.035);
+  n.connect(f).connect(g).connect(bgmBus);n.start(t);n.stop(t+(open?0.26:0.06));
+}
+function crackle(t,big){
+  const n=noiseSrc(),f=AC.createBiquadFilter(),g=AC.createGain();
+  f.type='bandpass';f.frequency.value=big?900+Math.random()*900:2400+Math.random()*2600;f.Q.value=1.4;
+  env(g,t,big?0.10+Math.random()*0.08:0.015+Math.random()*0.03,big?0.09:0.02);
+  n.connect(f).connect(g).connect(bgmBus);n.start(t);n.stop(t+0.14);
+}
+function scheduleStep(step,t){
+  const bar=Math.floor(step/16)%4,s=step%16,ch=BGM_CFG.chords[bar];
+  const swing=(s%2===1)?bgmStepDur()*0.32:0; /* lo-fi 스윙 */
+  const tt=t+swing;
+  if(s===0){padChord(ch,t);bassNote(ch.bass,t);epNote(ch.notes[1],t,0.055);epNote(ch.notes[3],t+0.02,0.045);}
+  if(s===7)bassNote(ch.bass,tt);
+  if(s===10){bassNote(ch.bass*1.5,tt);epNote(ch.notes[2],tt,0.04);}
+  if(s===14)epNote(ch.notes[0]*2,tt,0.032);
+  if(s===0||s===7||s===10)kick(tt);
+  if(s===4||s===12)snare(tt);
+  if(s%2===0)hat(tt,false,s%4===2?0.055:0.035);
+  if(s===14)hat(tt,true,0.04);
+  /* 장작 타는 소리 + 바이닐 크래클 */
+  if(Math.random()<0.16)crackle(tt+Math.random()*bgmStepDur(),Math.random()<0.3);
+  if(Math.random()<0.10)crackle(tt+Math.random()*bgmStepDur(),false);
+  /* 두 루프에 한 번, 멀리서 망치 소리 */
+  if(bar===2&&s===12&&bgmLoop%2===1)
+    hammerSound({bgm:true,distant:true,tier:1,when:Math.max(0,tt-AC.currentTime),vol:0.5});
+}
+function bgmScheduler(){
+  while(bgmNextTime<AC.currentTime+0.28){
+    scheduleStep(bgmStep,bgmNextTime);
+    bgmStep++;
+    if(bgmStep>=64){bgmStep=0;bgmLoop++;}
+    bgmNextTime+=bgmStepDur();
+  }
+}
+function startBGM(level){
+  if(!bgmOn)return;const ac=audio();if(!ac)return;
+  const t=ac.currentTime;
+  bgmBus.gain.cancelScheduledValues(t);
+  bgmBus.gain.setValueAtTime(bgmBus.gain.value,t);
+  bgmBus.gain.linearRampToValueAtTime(level==null?BGM_CFG.level:level,t+1.6);
+  if(!vinylSrc){
+    vinylSrc=noiseSrc();
+    const f=ac.createBiquadFilter(),g=ac.createGain();
+    f.type='lowpass';f.frequency.value=3600;g.gain.value=0.010;
+    vinylSrc.connect(f).connect(g).connect(bgmBus);vinylSrc.start();
+  }
+  if(!bgmTimer){
+    bgmStep=0;bgmNextTime=ac.currentTime+0.06;
+    bgmTimer=setInterval(bgmScheduler,90);bgmScheduler();
+  }
+}
+function fadeBGM(level,dur){
+  if(!AC||!bgmBus)return;
+  const t=AC.currentTime;
+  bgmBus.gain.cancelScheduledValues(t);
+  bgmBus.gain.setValueAtTime(bgmBus.gain.value,t);
+  bgmBus.gain.linearRampToValueAtTime(level,t+(dur||1.2));
+}
+function stopBGM(){
+  fadeBGM(0,1.0);
+  if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}
+  if(vinylSrc){try{vinylSrc.stop(AC.currentTime+1.1);}catch(e){}vinylSrc=null;}
+}
+
+/* 불꽃 파티클 */
+const cv=$('sparks'),ctx=cv.getContext('2d');let parts=[];
+function resize(){cv.width=innerWidth;cv.height=innerHeight;}
+addEventListener('resize',resize);resize();
+function sparks(n,big){
+  const el=currentScreen==='gameScreen'?$('fire'):$('workshop');
+  const r=el.getBoundingClientRect();
+  const cx=r.width?r.left+r.width/2:innerWidth/2, cy=r.height?r.top+r.height/2:innerHeight/3;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,sp=(big?3.2:1.8)+Math.random()*(big?5:3);
+    parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2.4,life:1,
+      size:2+Math.random()*(big?5:3.5),hue:S.equip.forge===1&&Math.random()<0.4?200:S.equip.forge===2&&Math.random()<0.4?45:S.equip.forge>=3&&Math.random()<0.4?8:18+Math.random()*32});
+  }
+}
+(function loop(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=0.14;p.life-=0.022;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,7);
+    ctx.fillStyle='hsla('+p.hue+',100%,'+(55+p.life*20)+'%,'+p.life+')';ctx.fill();
+  }
+  requestAnimationFrame(loop);
+})();
+function flashGo(){$('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');}
+
+/* 토스트 */
+function toast(title,sub){
+  const d=document.createElement('div');d.className='toast';
+  d.innerHTML=title+(sub?'<small>'+sub+'</small>':'');
+  $('toasts').appendChild(d);
+  setTimeout(()=>{d.style.transition='opacity .4s';d.style.opacity='0';setTimeout(()=>d.remove(),420);},3400);
+}
+function achievementToasts(list){
+  list.forEach((a,i)=>setTimeout(()=>{
+    toast('🏅 업적 달성! '+a.icon+' '+a.name,'보상: '+matText(a.reward));
+    comboSound(2);
+  },i*700));
+}
+function runAchievements(){const n=checkAchievements(S,collection);if(n.length){saveS();renderInventory();achievementToasts(n);}}
+
+/* 화면 전환 */
+const SCREENS=['startScreen','gameScreen','resultScreen','shopScreen','achScreen','dexScreen'];
+function show(id){
+  SCREENS.forEach(s=>$(s).hidden=s!==id);
+  currentScreen=id;
+}
+const OVERLAYS=['shopScreen','achScreen','dexScreen'];
+function openOverlay(id){
+  if(currentScreen===id)return;
+  if(!OVERLAYS.includes(currentScreen))returnScreen=currentScreen;
+  show(id);
+}
+function closeOverlay(){
+  const target=OVERLAYS.includes(returnScreen)?'startScreen':returnScreen;
+  show(target);if(target==='startScreen')renderWorkshop();
+}
+
+/* 인벤토리·레벨·대장간 전경 */
+function renderInventory(){
+  $('inventory').innerHTML=Object.keys(MAT_INFO).map(k=>
+    '<span class="pill mat" id="mat-'+k+'">'+MAT_INFO[k].icon+' '+MAT_INFO[k].label+' '+S.materials[k]+'</span>'
+  ).join('')
+  +(S.gloveCharges>0?'<span class="pill">🧤 보호권 '+S.gloveCharges+'</span>':'')
+  +(S.boostNext?'<span class="pill">🚀 다음 판 점수 x1.5</span>':'');
+}
+function renderLevel(){
+  const lv=levelOf(totalScore),L=LEVELS[lv-1],next=LEVELS[lv];
+  $('levelPill').textContent=L.icon+' Lv.'+lv+' '+L.title;
+  $('levelProg').style.width=next?Math.min(100,(totalScore-L.at)/(next.at-L.at)*100)+'%':'100%';
+}
+function renderWorkshop(){
+  const lv=levelOf(totalScore);
+  const flags=['','🚩','🚩 🚩','🏴 🚩','👑 🚩 🚩','👑 🏆 👑'][lv-1]||'';
+  const fireSize=42+lv*7+S.equip.forge*8;
+  const fireClass=['',' blue',' gold',' dragon'][S.equip.forge];
+  const slots=ITEM_DEFS.map(def=>{
+    const lv2=itemLevel(S,def.id);
+    return{icon:def.icon,
+      name:itemCurrentName(S,def)+(lv2>0?' Lv.'+lv2:''),
+      owned:lv2>0||(def.id==='lens'&&S.lensBonus>0)};
+  });
+  $('workshop').innerHTML=
+    '<div class="flags">'+flags+'</div>'
+    +'<div class="scene"><div class="wfire'+fireClass+'" style="font-size:'+fireSize+'px">🔥</div>'
+    +'<div class="wanvil">'+(['🪨','🪨','⚙️','💎'][S.equip.anvil])+'</div>'
+    +'<div class="whammer'+(S.equip.hammer>=3?' mithril':'')+'">'+HAMMERS[S.equip.hammer].icon+'</div></div>'
+    +'<div class="shelf">'+slots.map(s=>
+      '<div class="slot'+(s.owned?'':' locked')+'"><div class="ic">'+s.icon+'</div><div class="nm">'+s.name+'</div></div>'
+    ).join('')+'</div>';
+  /* 게임 화면 장비 반영 */
+  $('hammer').textContent=HAMMERS[S.equip.hammer].icon;
+  $('hammer').className='hammer'+(S.equip.hammer>=3?' mithril':'');
+  $('fire').className='fire'+fireClass;
+}
+function addTotal(n){
+  const before=levelOf(totalScore);
+  totalScore+=n;store.set('rootWorkshopTotal',totalScore);
+  const after=levelOf(totalScore);
+  if(after>before)pendingRewards+=after-before;
+  renderLevel();
+  return after-before;
+}
+
+/* 재료 날아가는 연출 */
+function flyMaterials(drop){
+  const prod=$('product').getBoundingClientRect();
+  const sx=prod.left+prod.width/2, sy=prod.top+prod.height/2;
+  Object.keys(drop).forEach((k,idx)=>{
+    const pill=$('mat-'+k);if(!pill)return;
+    const r=pill.getBoundingClientRect();
+    const d=document.createElement('div');d.className='fly';d.textContent=MAT_INFO[k].icon;
+    d.style.left=sx+'px';d.style.top=sy+'px';
+    document.body.appendChild(d);
+    const dx=(r.left+r.width/2)-sx, dy=(r.top+r.height/2)-sy;
+    const anim=d.animate([
+      {transform:'translate(-50%,-50%) scale(1.3)',opacity:1},
+      {transform:'translate(calc(-50% + '+(dx*0.5)+'px),calc(-50% + '+(dy*0.5-70)+'px)) scale(1.1)',opacity:1,offset:0.55},
+      {transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(0.7)',opacity:0.9}
+    ],{duration:750,delay:idx*130,easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'});
+    anim.onfinish=()=>{
+      d.remove();
+      pill.classList.add('bump');setTimeout(()=>pill.classList.remove('bump'),260);
+    };
+  });
+}
+
+function renderCombo(){
+  const tier=comboTier(combo,S.equip.anvil),el=$('combo');
+  document.body.className=tier?'tier'+tier:'';
+  if(combo>=2){
+    el.className='combo '+(tier>=2?'blaze':tier===1?'hot':'');
+    el.innerHTML='🔥 '+combo+'연속 콤보'+(tier?'<small>화염 콤보! 점수 x'+comboMult(combo,S.equip.anvil)+'</small>':'<small>'+comboFirstAt(S.equip.anvil)+'연속부터 점수 배율!</small>');
+  }else{el.className='combo';el.innerHTML=combo===1?'🔥 1연속':'&nbsp;';}
+}
+function renderItems(){
+  const parts=[];
+  const gloveTotal=freeGlove+S.gloveCharges;
+  if(gloveTotal>0)parts.push('🧤 콤보 보호 '+gloveTotal+'회');
+  if(lensPerGame(S)>0)parts.push('🔍 확대경 '+lensLeft+'회');
+  if(boostActive)parts.push('🚀 점수 x1.5');
+  if(hammerMult(S)>1)parts.push(HAMMERS[S.equip.hammer].icon+' 망치 x'+hammerMult(S));
+  $('itemPill').hidden=!parts.length;
+  $('itemPill').textContent=parts.join(' · ');
+  $('lensBtn').hidden=lensPerGame(S)<=0;
+  $('lensBtn').disabled=lensLeft<=0||locked;
+  $('lensBtn').textContent='🔍 확대경 ('+lensLeft+'회)';
+}
+function popup(text){
+  const d=document.createElement('div');d.className='popup';d.textContent=text;
+  $('gameScreen').appendChild(d);setTimeout(()=>d.remove(),1150);
+}
+function swing(){
+  const h=$('hammer');h.classList.remove('swing');void h.offsetWidth;h.classList.add('swing');
+  hammerSound({tier:comboTier(combo,S.equip.anvil)});
+}
+function startGame(m){
+  mode=m;round=0;score=0;combo=0;maxCombo=0;phase=1;hintUsed=false;
+  miss={};CONCEPTS[mode].forEach(c=>miss[c]=0);
+  gradeCount={normal:0,rare:0,legend:0};gameDrops={};
+  lensLeft=lensPerGame(S);
+  freeGlove=gloveBasePerGame(S);
+  boostActive=S.boostNext;
+  if(boostActive){S.boostNext=false;saveS();renderInventory();
+    setTimeout(()=>toast('🚀 점수 부스트 적용!','이번 판 모든 점수 x1.5'),350);}
+  $('modeName').textContent=mode==='simplify'?'🧹 근호 정리하기':'✖️ 곱셈 훈련장';
+  renderWorkshop();
+  startBGM();
+  show('gameScreen');cur=makeProblem(mode,round);render();
+}
+function render(){
+  locked=false;
+  $('nextBtn').hidden=true;$('hintBtn').hidden=false;
+  $('product').className='product';
+  $('round').textContent=Math.min(round+1,10)+' / 10';
+  $('score').textContent='점수 '+score;
+  $('prog').style.width=(round*10)+'%';
+  renderCombo();renderItems();
+  if(mode==='simplify'){
+    $('problem').innerHTML=radHTML('√'+cur.inside);
+    if(phase===1){$('step').textContent='1단계 · 제곱수 찾기';
+      $('msg').innerHTML=radHTML('√'+cur.inside)+'를 <b>제곱수 × 나머지</b>로 나눈 카드를 고르세요.';}
+    else{$('step').textContent='2단계 · 밖으로 꺼내기';
+      $('problem').innerHTML=radHTML('√('+(cur.finC*cur.finC)+'×'+cur.finN+')');
+      $('msg').innerHTML='제곱수에 √를 벗겨 <b>밖으로 꺼낸</b> 완성품을 고르세요.';}
+  }else{
+    if(phase===1){$('problem').innerHTML=radHTML(fmt(cur.a,cur.b)+' × '+fmt(cur.c,cur.d));
+      $('step').innerHTML='1단계 · 근호 합치기 ('+radHTML('√2×√8 → √16')+')';
+      $('msg').innerHTML='계수는 계수끼리, 근호 안은 근호 안끼리 곱한 카드를 고르세요.';}
+    else{$('problem').innerHTML=radHTML('= '+fmt(cur.midC,cur.midN));
+      $('step').innerHTML='2단계 · 근호 벗기기 ('+radHTML('√16 → 4')+')';
+      $('msg').innerHTML='근호 안의 제곱수를 밖으로 꺼낸 완성품을 고르세요.';}
+  }
+  const box=$('cards');box.innerHTML='';
+  optionsFor(cur,phase).forEach(o=>{
+    const btn=document.createElement('button');btn.type='button';btn.className='card';btn.innerHTML=radHTML(o.t);
+    btn.dataset.ok=o.ok?'1':'';
+    btn.onclick=()=>pick(btn,o);box.appendChild(btn);
+  });
+  renderItems();
+}
+function pick(btn,o){
+  if(locked)return;
+  if(!o.ok){
+    btn.classList.add('bad');btn.disabled=true;
+    miss[CONCEPTS[mode][phase-1]]++;
+    if(combo>=2&&(freeGlove>0||S.gloveCharges>0)){
+      /* 보호 장갑 발동: 콤보 유지 */
+      if(freeGlove>0)freeGlove--;else{S.gloveCharges--;saveS();renderInventory();}
+      shieldSound();
+      const gloveBonus=gloveScoreBonus(S);
+      if(gloveBonus>0){score+=gloveBonus;$('score').textContent='점수 '+score;popup('+'+gloveBonus);}
+      const sh=document.createElement('div');sh.className='shieldpop';sh.textContent='🧤🛡️';
+      $('stage').appendChild(sh);setTimeout(()=>sh.remove(),1050);
+      $('msg').innerHTML='🧤 <b>보호 장갑 발동!</b> 콤보 '+combo+'연속이 지켜졌어요.'
+        +(gloveBonus>0?' 미스릴 장갑 보너스 +'+gloveBonus+'점!':'')
+        +' '+radHTML(o.why)+' 다른 카드를 골라 보세요.';
+      renderItems();
+      return;
+    }
+    badSound();
+    if(combo>=2)$('msg').innerHTML='💨 콤보가 깨졌어요! '+radHTML(o.why)+' 다른 카드를 골라 보세요.';
+    else $('msg').innerHTML='아깝다! '+radHTML(o.why)+' 다른 카드를 골라 보세요.';
+    combo=0;renderCombo();renderItems();
+    return;
+  }
+  locked=true;btn.classList.add('good');swing();sparks(16+combo*3,false);
+  if(phase===1){
+    score+=5;correctSound();popup('+5');
+    $('score').textContent='점수 '+score;
+    $('msg').innerHTML=mode==='simplify'
+      ?'좋아요, 제곱수를 찾았어요! 이제 <b>밖으로 꺼내기</b>예요.'
+      :'좋아요, 근호가 합쳐졌어요! 이제 <b>근호 벗기기 ('+radHTML('√16 → 4')+')</b>예요.';
+    phase=2;renderItems();setTimeout(render,700);
+    return;
+  }
+  /* 완성! */
+  combo++;maxCombo=Math.max(maxCombo,combo);
+  S.stats.bestCombo=Math.max(S.stats.bestCombo,combo);
+  const grade=rollGrade(cur.hard,combo,legendBonus(S),rareBonus(S));
+  gradeCount[grade]++;
+  const gained=Math.round(20*GRADE_INFO[grade].mult*comboMult(combo,S.equip.anvil)*hammerMult(S)*(boostActive?1.5:1));
+  score+=gained;round++;
+  const val=fmt(cur.finC,cur.finN);
+  const prev=collection[val];
+  const rank={normal:0,rare:1,legend:2};
+  collection[val]={count:(prev?prev.count:0)+1,
+    grade:prev&&rank[prev.grade]>rank[grade]?prev.grade:grade};
+  store.set('rootWorkshopCollection',collection);
+  S.stats.productsTotal++;
+  if(grade==='legend')S.stats.legendTotal++;
+  /* 재료 드롭 */
+  const drop=dropFor(grade,combo,{bagLv:S.equip.bag,forgeLv:S.equip.forge});
+  const isNewDex=!prev;
+  const benchDrop=isNewDex?benchBonus(S):null;
+  if(benchDrop)Object.keys(benchDrop).forEach(k=>{drop[k]=(drop[k]||0)+benchDrop[k];});
+  addMaterials(S,drop);
+  Object.keys(drop).forEach(k=>{gameDrops[k]=(gameDrops[k]||0)+drop[k];});
+  saveS();renderInventory();
+  const levelsGained=addTotal(gained);
+  /* 연출 */
+  renderCombo();renderItems();
+  sparks(grade==='legend'?130:grade==='rare'?70:38,grade!=='normal');
+  if(grade==='legend'){flashGo();legendSound();}
+  else if(comboTier(combo,S.equip.anvil)>0)comboSound(comboTier(combo,S.equip.anvil));
+  else correctSound();
+  const prod=$('product');
+  prod.className='product show'+(grade==='normal'?'':' '+grade);
+  $('productGrade').textContent=(grade==='legend'?'👑 ':grade==='rare'?'💎 ':'')+GRADE_INFO[grade].label+' 완성품';
+  $('productVal').innerHTML=radHTML(val);
+  $('productDrop').textContent='획득: '+matText(drop)
+    +(combo>=8?' (화염 보너스!)':'')
+    +(benchDrop?' · 🪑 새 도감 보너스!':'')
+    +(grade==='legend'&&S.equip.forge>=3?' · 🐉 용의 화로 재료 2배!':'');
+  popup('+'+gained);
+  setTimeout(()=>flyMaterials(drop),250);
+  const eq=mode==='simplify'?'√'+cur.inside+' = '+val
+    :fmt(cur.a,cur.b)+' × '+fmt(cur.c,cur.d)+' = '+val;
+  $('msg').innerHTML='⚒️ 완성! <b>'+radHTML(eq)+'</b>'
+    +(levelsGained>0?'<br>🎉 대장간 레벨업! 보상을 고르세요!':'');
+  $('cards').innerHTML='';$('hintBtn').hidden=true;$('lensBtn').hidden=true;
+  $('score').textContent='점수 '+score;
+  $('prog').style.width=(round*10)+'%';
+  runAchievements();
+  if(pendingRewards>0)setTimeout(openRewardModal,1100);
+  else if(round>=10)setTimeout(finish,1500);
+  else $('nextBtn').hidden=false;
+}
+/* 레벨업 보상 모달 */
+function openRewardModal(){
+  const lv=levelOf(totalScore),L=LEVELS[lv-1];
+  flashGo();levelSound();sparks(120,true);
+  $('modalIcon').textContent=L.icon;
+  $('modalTitle').textContent='🎉 Lv.'+lv+' '+L.title+'!';
+  $('modalSub').textContent='레벨업 보상! 3개 중 1개를 고르세요';
+  const grid=$('rewardGrid');grid.innerHTML='';
+  rewardChoices().forEach(r=>{
+    const b=document.createElement('button');b.type='button';b.className='rewardcard';
+    b.innerHTML='<div class="ic">'+r.icon+'</div><div><div class="nm">'+r.name+'</div><div class="ds">'+r.desc+'</div></div>';
+    b.onclick=()=>{
+      r.apply(S,{addTotal});
+      pendingRewards--;
+      saveS();renderInventory();renderWorkshop();runAchievements();
+      toast(r.icon+' 보상 획득: '+r.name);
+      correctSound();
+      if(pendingRewards>0){openRewardModal();return;}
+      $('modalBack').hidden=true;
+      if(currentScreen==='gameScreen'){
+        if(round>=10)setTimeout(finish,600);
+        else $('nextBtn').hidden=false;
+      }
+    };
+    grid.appendChild(b);
+  });
+  $('modalBack').hidden=false;
+}
+function finish(){
+  document.body.className='';
+  S.stats.gamesPlayed++;saveS();
+  const signRate=signBonusRate(S);
+  const signBonus=signRate>0?Math.round(score*signRate):0;
+  if(signBonus>0)addTotal(signBonus);
+  const c=CONCEPTS[mode];
+  const weak=(miss[c[0]]===0&&miss[c[1]]===0)?'🎉 한 문제도 틀리지 않은 완벽한 판이었어요! 대장장이의 손놀림이네요.'
+    :miss[c[0]]===miss[c[1]]?'두 단계가 고르게 흔들렸어요. 다음 판에서 콤보를 노려 봐요!'
+    :(miss[c[0]]>miss[c[1]]?'다음엔 <b>'+radHTML(c[0])+'</b> 단계를 더 연습하면 좋아요.'
+      :'다음엔 <b>'+radHTML(c[1])+'</b> 단계를 더 연습하면 좋아요.');
+  $('resultGrid').innerHTML=
+    '<div>최종 점수<br><b>'+score+'점</b></div>'+
+    '<div>최고 콤보<br><b>🔥 '+maxCombo+'연속</b></div>'+
+    '<div>완성품 등급<br><b>전설 '+gradeCount.legend+' · 희귀 '+gradeCount.rare+' · 일반 '+gradeCount.normal+'</b></div>'+
+    '<div>획득한 재료<br><b>'+(Object.keys(gameDrops).length?matText(gameDrops):'없음')+'</b></div>'+
+    '<div>개념별 오답<br><b>'+radHTML(c[0])+' '+miss[c[0]]+'회 · '+radHTML(c[1])+' '+miss[c[1]]+'회</b></div>'+
+    (signBonus>0?'<div>간판 명성 보너스<br><b>🪧 +'+signBonus+' (판 점수의 '+Math.round(signRate*100)+'%)</b></div>':'')+
+    '<div>대장간<br><b>'+LEVELS[levelOf(totalScore)-1].icon+' Lv.'+levelOf(totalScore)+' '+LEVELS[levelOf(totalScore)-1].title+'</b></div>';
+  const goal=nextGoal(S);
+  $('goalBox').innerHTML=!goal
+    ?'🎖️ <b>모든 장비를 완성했어요!</b> 이제 전설 완성품과 도감 완성에 도전해 보세요.'
+    :goal.lackTotal===0
+      ?'🎯 <b>'+goal.icon+' '+goal.name+'</b> 제작 재료가 다 모였어요! 공방 상점에서 지금 바로 만들 수 있어요.'
+      :'🎯 다음 목표: <b>'+goal.icon+' '+goal.name+'</b>까지 <b>'+matText(goal.miss)+'</b> 남았어요. 한 판 더 하면 가까워져요!';
+  $('resultMsg').innerHTML=weak;
+  show('resultScreen');
+  if(pendingRewards>0)setTimeout(openRewardModal,900);
+  fadeBGM(bgmOn?BGM_CFG.resultLevel:0,1.4);
+  sparks(90,true);comboSound(3);
+  runAchievements();
+}
+/* 상점 */
+function costText(s,cost){
+  if(!cost)return'';
+  return Object.keys(cost).map(k=>{
+    const have=s.materials[k]||0,need=cost[k];
+    const t=MAT_INFO[k].icon+' '+MAT_INFO[k].label+' '+have+'/'+need;
+    return have>=need?t:'<span class="lack">'+t+'</span>';
+  }).join(' · ');
+}
+function renderShop(){
+  const grid=$('shopGrid');grid.innerHTML='';
+  let lastCat='';
+  SHOP_ITEMS.forEach(item=>{
+    if(item.cat!==lastCat){
+      lastCat=item.cat;
+      const h=document.createElement('div');h.className='shopcat';h.textContent=lastCat;
+      grid.appendChild(h);
+    }
+    const lv=item.level(S),maxed=item.owned(S),cost=item.cost(S),afford=canAfford(S,cost);
+    const next=maxed?null:itemNextTier(S,item.def);
+    const d=document.createElement('div');
+    d.className='shopitem'+(maxed?' maxed':lv>0?' owned':'');
+    d.innerHTML='<div class="ic">'+item.icon+'</div>'
+      +'<div class="nm">'+itemCurrentName(S,item.def)
+      +'<span class="lv">Lv.'+lv+'/'+item.maxLevel+'</span></div>'
+      +'<div class="ds">'+item.desc(S)+'</div>'
+      +(maxed?'<div class="cost">⭐ 최고 단계</div>'
+              :'<div class="cost">'+costText(S,cost)+'</div>');
+    const b=document.createElement('button');b.type='button';b.className='btn';
+    b.textContent=maxed?'최고 단계 ⭐':afford?'⚒️ '+(lv>0?'업그레이드: ':'제작하기: ')+next.name:'재료 부족';
+    b.disabled=maxed||!afford;
+    b.onclick=()=>{
+      const r=craft(S,item.id);
+      if(!r.ok)return;
+      saveS();renderInventory();renderWorkshop();renderShop();
+      flashGo();craftSound();sparks(110,true);
+      toast('⚒️ '+(r.level>1?'업그레이드':'제작')+' 완료! '+item.icon+' '+itemCurrentName(S,item.def)+' Lv.'+r.level,item.desc(S));
+      runAchievements();
+    };
+    d.appendChild(b);
+    grid.appendChild(d);
+  });
+  /* 재료 교환 */
+  const exBox=$('shopExchange');exBox.innerHTML='';
+  const eh=document.createElement('div');eh.className='shopcat';eh.textContent='🔄 재료 교환';
+  exBox.appendChild(eh);
+  EXCHANGES.forEach(ex=>{
+    const afford=canAfford(S,ex.give);
+    const d=document.createElement('div');d.className='shopitem';
+    d.innerHTML='<div class="ic">'+ex.icon+'</div><div class="nm">'+ex.name+'</div>'
+      +'<div class="ds">'+matText(ex.give)+'를 주고 '+matText(ex.get)+'를 받아요</div>'
+      +'<div class="cost">'+costText(S,ex.give)+'</div>';
+    const b=document.createElement('button');b.type='button';b.className='btn';
+    b.textContent=afford?'교환하기':'재료 부족';
+    b.disabled=!afford;
+    b.onclick=()=>{
+      const r=exchange(S,ex.id);
+      if(!r.ok)return;
+      saveS();renderInventory();renderShop();
+      correctSound();
+      toast('🔄 교환 완료!',matText(ex.get)+' 획득');
+    };
+    d.appendChild(b);
+    exBox.appendChild(d);
+  });
+}
+function renderAch(){
+  const done=ACHIEVEMENTS.filter(a=>S.achievements[a.id]).length;
+  $('achSummary').textContent='달성 '+done+' / '+ACHIEVEMENTS.length+'개 · 달성하면 재료 보상을 받아요';
+  $('achList').innerHTML=ACHIEVEMENTS.map(a=>{
+    const ok=!!S.achievements[a.id];
+    return '<div class="achitem'+(ok?'':' locked')+'"><div class="ic">'+a.icon+'</div>'
+      +'<div><div class="nm">'+a.name+(ok?' ✅':'')+'</div><div class="ds">'+a.desc+'</div></div>'
+      +'<div class="rw">'+matText(a.reward)+'</div></div>';
+  }).join('');
+}
+function renderDex(){
+  const keys=Object.keys(collection).sort((x,y)=>collection[y].count-collection[x].count);
+  const total=keys.reduce((s,k)=>s+collection[k].count,0);
+  $('dexSummary').textContent=keys.length
+    ?'지금까지 '+keys.length+'종류, 총 '+total+'개 완성했어요!'
+    :'아직 완성품이 없어요. 대장간에서 만들어 봐요!';
+  $('dexGrid').innerHTML=keys.map(k=>{
+    const it=collection[k];
+    return '<div class="dexitem '+(it.grade==='normal'?'':it.grade)+'">'
+      +(it.count>1?'<span class="cnt">×'+it.count+'</span>':'')
+      +'<div class="v">'+radHTML(k)+'</div><div class="g">'
+      +(it.grade==='legend'?'👑 전설':it.grade==='rare'?'💎 희귀':'일반')+'</div></div>';
+  }).join('');
+}
+$('modeSimplify').onclick=()=>{audio();startGame('simplify');};
+$('modeMultiply').onclick=()=>{audio();startGame('multiply');};
+$('nextBtn').onclick=()=>{cur=makeProblem(mode,round);phase=1;hintUsed=false;render();};
+$('againBtn').onclick=()=>startGame(mode);
+$('homeBtn').onclick=()=>{stopBGM();renderWorkshop();show('startScreen');};
+$('quitBtn').onclick=()=>{document.body.className='';stopBGM();renderWorkshop();show('startScreen');};
+$('shopBtn').onclick=()=>{renderShop();openOverlay('shopScreen');};
+$('resultShopBtn').onclick=()=>{renderShop();openOverlay('shopScreen');};
+$('shopCloseBtn').onclick=closeOverlay;
+$('achBtn').onclick=()=>{renderAch();openOverlay('achScreen');};
+$('achCloseBtn').onclick=closeOverlay;
+$('dexBtn').onclick=()=>{renderDex();openOverlay('dexScreen');};
+$('dexCloseBtn').onclick=closeOverlay;
+$('lensBtn').onclick=()=>{
+  if(locked||lensLeft<=0)return;
+  const wrong=shuffle([...$('cards').children].filter(b=>!b.dataset.ok&&!b.disabled));
+  if(!wrong.length)return;
+  const n=Math.min(lensRemoveCount(S),wrong.length);
+  wrong.slice(0,n).forEach(t=>{t.classList.add('lensed');t.disabled=true;});
+  lensLeft--;lensSound();renderItems();
+  $('msg').innerHTML='🔍 확대경으로 오답 '+n+'개를 지웠어요. 남은 카드에서 골라 보세요!';
+};
+$('soundBtn').onclick=()=>{
+  soundOn=!soundOn;store.set('rootWorkshopSound',soundOn);
+  $('soundBtn').textContent=soundOn?'🔊 효과음':'🔇 효과음';
+  if(soundOn)hammerSound({tier:1});
+};
+$('bgmBtn').onclick=()=>{
+  bgmOn=!bgmOn;store.set('rootWorkshopBGM',bgmOn);
+  $('bgmBtn').textContent=bgmOn?'🎵 BGM':'🔇 BGM';
+  if(bgmOn){if(currentScreen==='gameScreen')startBGM();else if(currentScreen==='resultScreen')startBGM(BGM_CFG.resultLevel);}
+  else stopBGM();
+};
+$('hintBtn').onclick=()=>{
+  let costNote='';
+  if(!hintUsed){
+    hintUsed=true;
+    if(S.equip.forge>=1)costNote='<br>🔥 '+FORGE_NAMES[S.equip.forge]+' 덕분에 힌트 점수 감소가 없어요.';
+    else{score=Math.max(0,score-5);$('score').textContent='점수 '+score;
+      costNote='<br>(힌트 사용으로 점수 -5 · 푸른 화로를 만들면 공짜!)';}
+  }
+  if(mode==='simplify'){
+    $('msg').innerHTML=(phase===1
+      ?'힌트: '+cur.inside+'를 나눌 수 있는 제곱수(4, 9, 16, 25, 36…)를 찾아보세요.'
+      :'힌트: '+radHTML('√'+(cur.finC*cur.finC))+'가 얼마인지 먼저 생각해요.')+costNote;
+  }else{
+    $('msg').innerHTML=(phase===1
+      ?'힌트: 계수 '+cur.a+'×'+cur.c+', 근호 안 '+cur.b+'×'+cur.d+'를 각각 계산해요.'
+      :'힌트: '+radHTML('√'+cur.midN)+' 안에 어떤 제곱수(4, 9, 16, 25…)가 들어 있는지 찾아보세요.')+costNote;
+  }
+};
+$('soundBtn').textContent=soundOn?'🔊 효과음':'🔇 효과음';
+$('bgmBtn').textContent=bgmOn?'🎵 BGM':'🔇 BGM';
+renderLevel();renderInventory();renderWorkshop();
+}
+</script>
+</body>
+</html>
